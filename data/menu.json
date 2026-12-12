@@ -538,7 +538,10 @@
               "precio": 16000,
               "foto": "mini-arepitas.jpg",
               "etiqueta": "Nuevo",
-              "descripcion": "Arepitas pequeñas, doraditas y bien rellenas. Para picar sin culpa."
+              "descripcion": "Arepitas pequeñas, doraditas y bien rellenas. Para picar sin culpa.",
+              "iconos": [
+                "compartir"
+              ]
             },
             {
               "nombre": "Montaditos de Chicharrón o Chorizo",
@@ -548,7 +551,10 @@
               "opciones": [
                 "proteina"
               ],
-              "descripcion": "Montaditos con chicharrón crocante o chorizo, ideales para acompañar la tarde."
+              "descripcion": "Montaditos con chicharrón crocante o chorizo, ideales para acompañar la tarde.",
+              "iconos": [
+                "compartir"
+              ]
             }
           ]
         }
