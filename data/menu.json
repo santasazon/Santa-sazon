@@ -164,7 +164,7 @@
       "id": "fin-de-semana",
       "menu": "Fin de semana",
       "antetitulo": "Solo sábados y domingos",
-      "titulo": "Sopas de fin de semana",
+      "titulo": "Especialidades de fin de semana",
       "grupos": [
         {
           "platos": [
@@ -299,27 +299,39 @@
               "opciones": [
                 "base"
               ],
-              "descripcion": "4 arepitas o patacones con chicharrón crocante y guacamole fresco. El abrebocas perfecto para compartir… o no."
+              "descripcion": "4 arepitas o patacones con chicharrón crocante y guacamole fresco. El abrebocas perfecto para compartir… o no.",
+              "iconos": [
+                "compartir"
+              ]
             },
             {
               "nombre": "Deditos de Queso para 4",
               "precio": 12000,
               "foto": "deditos-queso.jpg",
-              "descripcion": "Crocantes por fuera, con queso derretido por dentro y un toque dulce de mermelada."
+              "descripcion": "Crocantes por fuera, con queso derretido por dentro y un toque dulce de mermelada.",
+              "iconos": [
+                "compartir"
+              ]
             },
             {
               "nombre": "Queso Crema con Mermelada de Mora",
               "precio": 12000,
               "foto": "queso-mora.jpg",
               "etiqueta": "Nuevo",
-              "descripcion": "Cremoso queso crema acompañado de mermelada artesanal de mora, con un toque dulce y frutal."
+              "descripcion": "Cremoso queso crema acompañado de mermelada artesanal de mora, con un toque dulce y frutal.",
+              "iconos": [
+                "compartir"
+              ]
             },
             {
               "nombre": "Queso Crema con Mermelada de Uchuva",
               "precio": 12000,
               "foto": "queso-uchuva.jpg",
               "etiqueta": "Nuevo",
-              "descripcion": "Queso crema con mermelada de uchuva, en un equilibrio de notas dulces y cítricas."
+              "descripcion": "Queso crema con mermelada de uchuva, en un equilibrio de notas dulces y cítricas.",
+              "iconos": [
+                "compartir"
+              ]
             }
           ]
         }
