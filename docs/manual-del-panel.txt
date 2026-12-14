@@ -61,7 +61,7 @@ FOTOS DE LOS PLATOS
   pasta-santico.jpg            Pasta Santico   ← FALTA
 
 PANEL DE ADMINISTRACIÓN (la forma fácil de cambiar el menú)
-  Dirección: https://santasazon.github.io/Santa-sazon/admin/
+  Dirección: https://santasazon.com.co/admin/
   Se entra con usuario y contraseña.
 
   PRIMERA VEZ (una sola vez): en la pantalla de entrada toca "¿Es la primera vez?",
