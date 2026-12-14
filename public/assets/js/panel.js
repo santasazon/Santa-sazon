@@ -2211,6 +2211,8 @@
     $("#errorEntrar").hidden = false;
   } else {
     borrarRestosViejos();
+    /* Para que el panel se pueda instalar como app. sw.js no guarda nada del panel: siempre usa internet. */
+    if ("serviceWorker" in navigator && !ES_LOCAL) navigator.serviceWorker.register("/sw.js").catch(() => { /* */ });
     api("/yo").then(yo => { sesion = yo; return cargarDatos(); }).catch(e => {
       sesion = null; mostrar("entrar");
       if (e.status && e.status !== 401) { $("#errorEntrar").textContent = e.message; $("#errorEntrar").hidden = false; }
