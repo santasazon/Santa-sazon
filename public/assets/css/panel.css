@@ -5,7 +5,7 @@
   --vino-900: #2E0608; --vino-800: #4A0B0E; --vino-700: #5E0F12; --vino-600: #7A1A1E;
   --oro-300: #EBD08F; --oro-500: #C9A24B; --oro-700: #8E6E25;
   --crema-50: #FFFBF5; --crema-100: #FBF5EC; --crema-200: #F3E8D8; --crema-300: #E6D3B8;
-  --tinta: #2A1714; --texto: #5B4741; --suave: #8a7770;
+  --tinta: #2A1714; --texto: #5B4741; --suave: #7a6760; /* contraste AA */
   --verde: #1d7a46; --verde-bg: #e3f4ea; --rojo: #b3261e; --rojo-bg: #fbe7e5;
   --serif: "Cormorant Garamond", Georgia, serif;
   --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -20,7 +20,7 @@ body.con-hoja { overflow: hidden; }
 a { color: var(--vino-600); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--oro-500); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--oro-500); outline-offset: 2px; box-shadow: 0 0 0 2px var(--vino-700); }
 .i { width: 22px; height: 22px; flex-shrink: 0; }
 
 /* ---------- Botones ---------- */
@@ -341,7 +341,7 @@ button.fila:hover { background: var(--crema-50); }
 .chip { padding: 8px 13px; border-radius: 99px; border: 1.5px solid var(--crema-300); background: #fff; color: var(--tinta); font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; }
 .chip--on { background: var(--vino-800); border-color: var(--vino-800); color: #fff; }
 .chip--nueva { border-style: dashed; color: var(--vino-700); background: transparent; }
-.chip:focus-visible { outline: 2px solid var(--oro-500); outline-offset: 2px; }
+.chip:focus-visible { outline: 2px solid var(--oro-500); outline-offset: 2px; box-shadow: 0 0 0 2px var(--vino-700); }
 .chip-caja { position: relative; display: inline-flex; }
 .chip-caja:has(.chip__x) .chip, .chip-caja:has(.chip__x) .marca span { padding-right: 32px; }
 .chip__x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .07); color: inherit; font-size: 1rem; line-height: 1; cursor: pointer; z-index: 2; }

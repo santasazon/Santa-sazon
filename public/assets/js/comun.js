@@ -53,13 +53,11 @@ window.SS = (() => {
     const h12 = hh % 12 || 12;
     return `${h12}${mm ? ":" + String(mm).padStart(2, "0") : ":00"} ${hh < 12 ? "a.m." : "p.m."}`;
   }
-  /* Horario de un día concreto para una sede (festivo tiene prioridad) */
   function horarioDe(sede, fecha, dia) {
     const h = sede?.horas; if (!h) return undefined;
     if (esFestivo(fecha) && h.festivos !== undefined) return h.festivos;
     return (h.semana || [])[dia];
   }
-  /* ¿Está abierta la sede ahora? Devuelve { abierta, texto } o null si no hay horario */
   function estadoSede(sede, cuando = ahora()) {
     if (!sede?.horas) return null;
     const hoyH = horarioDe(sede, cuando.fecha, cuando.dia);
@@ -68,7 +66,6 @@ window.SS = (() => {
       if (cuando.minutos >= a && cuando.minutos < c) return { abierta: true, texto: `Abierto · cierra a las ${hora12(hoyH.cierra)}` };
       if (cuando.minutos < a) return { abierta: false, texto: `Cerrado · abre hoy a las ${hora12(hoyH.abre)}` };
     }
-    /* Busca el próximo día abierto */
     for (let n = 1; n <= 7; n++) {
       const d = new Date(Date.UTC(...cuando.fecha.split("-").map((x, i) => i === 1 ? x - 1 : Number(x))) + n * 864e5);
       const f = d.toISOString().slice(0, 10), w = d.getUTCDay();
@@ -77,7 +74,6 @@ window.SS = (() => {
     }
     return { abierta: false, texto: "Cerrado" };
   }
-  /* Texto del horario agrupando días iguales: "Lunes a jueves · 9:00 a.m. – 4:30 p.m." */
   function textoHorario(sede) {
     const h = sede?.horas; if (!h) return [];
     const txt = x => x && aMin(x.abre) != null ? `${hora12(x.abre)} – ${hora12(x.cierra)}` : "Cerrado";
@@ -97,7 +93,6 @@ window.SS = (() => {
   }
 
   /* ---------- Horario de una categoría (ej. desayunos de 6 a 11) ---------- */
-  /* "Sábado" → "sábados", "Viernes" → "viernes" */
   const plural = d => { d = d.toLowerCase(); return d.endsWith("s") ? d : d + "s"; };
   function categoriaDisponible(cat, cuando = ahora()) {
     const hz = cat?.horario; if (!hz) return { ok: true };
@@ -141,7 +136,6 @@ window.SS = (() => {
     : pr.tipo === "porcentaje" ? Math.max(0, Math.round(precio * (1 - pr.valor / 100) / 100) * 100)
     : pr.tipo === "pesos" ? Math.max(0, precio - pr.valor) : precio;
   const selloPromo = pr => pr.tipo === "porcentaje" ? `-${pr.valor}%` : pr.tipo === "pesos" ? `-$${Number(pr.valor).toLocaleString("es-CO")}` : "2x1";
-  /* "Martes y jueves · 3:00 p.m. a 5:00 p.m. · Hasta el 24 dic" */
   function textoPromo(pr) {
     const partes = [];
     if (pr.dias?.length && pr.dias.length < 7) partes.push(textoDias(pr.dias));
@@ -180,7 +174,6 @@ window.SS = (() => {
   ];
   const EMOJIS = ["🍲", "🍳", "🥩", "🍗", "🐷", "🐟", "🦐", "🥘", "🍝", "🥗", "🥑", "🧀", "🌽", "🍋", "🥤", "☕",
     "🍰", "🔥", "⭐", "✨", "🎉", "🆕", "💰", "⏰", "📣", "❤️", "🏆", "🌱", "👨‍🍳", "🧒", "👥", "🍽️"];
-  /* Todos los íconos: los de fábrica + los propios del restaurante */
   const iconosDe = datos => {
     const propios = (datos?.catalogos?.iconos || []).filter(i => i && i.id && i.texto);
     const m = new Map(ICONOS.map(i => [i.id, i]));
@@ -191,7 +184,6 @@ window.SS = (() => {
   /* ---------- Avisos (plato del día, promociones) ---------- */
   const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   const fechaCorta = f => { const [, m, d] = String(f).split("-").map(Number); return `${d} ${MESES[m - 1]}`; };
-  /* "Solo hoy", "Hasta mañana", "Hasta el domingo", "Hasta el 24 dic" */
   function textoFin(hasta) {
     if (!hasta) return "";
     const h = hoy();

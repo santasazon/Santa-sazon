@@ -18,7 +18,7 @@
   --oro-300: #EBD08F;
   --oro-400: #D9B562;
   --oro-500: #C9A24B;
-  --oro-700: #8E6E25;
+  --oro-700: #84661F; /* contraste AA sobre crema */
   --tinta: #2A1714;
   --texto: #5B4741;
 
@@ -33,7 +33,7 @@
   --sombra-2: 0 2px 4px rgba(46, 6, 8, .06), 0 16px 32px -14px rgba(46, 6, 8, .35);
   --sombra-3: 0 4px 8px rgba(46, 6, 8, .08), 0 28px 50px -20px rgba(46, 6, 8, .5);
 
-  --textura: url("../img/textura.png");
+  --textura: url("../img/marca/textura.png");
   --topbar-h: 112px;
 }
 
@@ -55,7 +55,7 @@ img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 2px solid var(--oro-500); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--oro-500); outline-offset: 3px; box-shadow: 0 0 0 2px var(--vino-700); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -135,7 +135,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hero { position: relative; color: var(--crema-50); text-align: center; isolation: isolate; overflow: hidden; }
 .hero__bg {
   position: absolute; inset: 0; z-index: -1;
-  /* Para poner una foto de fondo: agrega   url("../img/portada.jpg") center / cover no-repeat,
+  /* Para poner una foto de fondo: agrega   url("../img/marca/portada.jpg") center / cover no-repeat,
      justo debajo de la línea del linear-gradient y sube la foto con ese nombre. */
   background:
     linear-gradient(180deg, rgba(46, 6, 8, .78) 0%, rgba(74, 11, 14, .88) 60%, rgba(46, 6, 8, .96) 100%),
@@ -195,13 +195,13 @@ main { position: relative; }
   box-shadow: var(--sombra-2);
   transition: transform .25s ease, box-shadow .25s ease;
 }
-.dish::after { /* filo dorado interior para dar relieve */
+.dish::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 0 0 1px rgba(255, 255, 255, .35);
 }
 .dish__media { position: relative; aspect-ratio: 4 / 3; background: linear-gradient(135deg, var(--crema-200), var(--crema-300)); overflow: hidden; }
 .dish__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
-.dish__media::after { /* degradado inferior sobre la foto */
+.dish__media::after {
   content: ""; position: absolute; inset: auto 0 0; height: 40%;
   background: linear-gradient(180deg, transparent, rgba(46, 6, 8, .28)); pointer-events: none;
 }
@@ -297,7 +297,7 @@ main { position: relative; }
 .events__stats span { font-size: .9rem; color: rgba(255, 251, 245, .8); }
 .events__cta { margin-top: 30px; }
 
-/* ---------- 8d. Hoteles aliados (filas tipo vitrina) ---------- */
+/* ---------- 8d. Hoteles aliados ---------- */
 .stays { display: grid; gap: 34px; }
 .stay {
   display: grid; gap: 0; overflow: hidden;
@@ -347,7 +347,6 @@ main { position: relative; }
   .stay__body { padding: 34px 36px; justify-content: center; }
 }
 
-/* Contador de fotos sobre la tarjeta del plato */
 .photo-count {
   position: absolute; right: 12px; bottom: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 5px;
   font-size: .78rem; font-weight: 700; color: #fff; background: rgba(30, 4, 6, .62); padding: 4px 10px; border-radius: 999px;
@@ -391,11 +390,11 @@ main { position: relative; }
 .gallery__stage { flex: 1; min-height: 0; }
 .gallery .carousel__slide { background: none; display: grid; place-items: center; overflow: hidden; }
 .carousel__fondo { display: none; }
-.gallery .carousel__fondo { /* la misma foto, difuminada, llena los bordes */
+.gallery .carousel__fondo {
   display: block; position: absolute; inset: -40px; background-position: center; background-size: cover; background-repeat: no-repeat;
   filter: blur(28px) brightness(.45) saturate(1.2); transform: scale(1.1);
 }
-/* Marco fijo: todas las fotos del mismo tamaño (4:3), como las que sube el panel */
+/* Marco fijo 4:3 para todas las fotos */
 .gallery .carousel__slide img {
   position: relative; width: min(94vw, 1100px, calc((100dvh - 190px) * 4 / 3)); height: auto; aspect-ratio: 4 / 3;
   object-fit: cover; border-radius: 10px; box-shadow: 0 20px 60px -20px rgba(0, 0, 0, .8);
@@ -469,7 +468,6 @@ main { position: relative; }
 .sede-options { display: grid; gap: 10px; margin-top: 18px; }
 .sheet__media[hidden] + .sheet__body { padding-top: 34px; }
 
-/* Opciones del plato (radio / checkbox como botones) */
 .options { border: 0; margin-top: 18px; }
 .options legend { font-size: .74rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--oro-700); margin-bottom: 8px; }
 .options legend small { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--texto); }
@@ -483,14 +481,12 @@ main { position: relative; }
 .opt input:checked + span { background: var(--vino-700); border-color: var(--vino-700); color: var(--crema-50); }
 .opt input:focus-visible + span { outline: 2px solid var(--oro-500); outline-offset: 2px; }
 
-/* Cantidad */
 .buy { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .qty { display: inline-flex; align-items: center; border: 1px solid var(--crema-300); border-radius: 999px; background: #fff; }
 .qty button { width: 40px; height: 40px; border: 0; background: none; font-size: 1.3rem; line-height: 1; color: var(--vino-700); }
 .qty span { min-width: 24px; text-align: center; font-weight: 700; }
 .qty--sm button { width: 32px; height: 32px; font-size: 1.1rem; }
 
-/* Barra flotante del pedido */
 .cartbar {
   position: fixed; z-index: 44; left: 50%; transform: translateX(-50%);
   bottom: calc(14px + env(safe-area-inset-bottom)); width: min(520px, calc(100% - 28px));
@@ -504,7 +500,6 @@ main { position: relative; }
 body.has-cart .fab { bottom: calc(84px + env(safe-area-inset-bottom)); }
 body.has-cart .footer { padding-bottom: 170px; }
 
-/* Ventana del pedido */
 #carrito .sheet__body { padding-top: 26px; }
 .cart-list { list-style: none; margin-top: 14px; }
 .cart-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px dashed rgba(201, 162, 75, .55); }
@@ -528,7 +523,6 @@ body.has-cart .footer { padding-bottom: 170px; }
 .btn--whatsapp { margin-top: 20px; color: #fff; background: #1FA855; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .5); }
 .link-btn { justify-self: center; margin-top: 10px; background: none; border: 0; color: var(--texto); text-decoration: underline; font-size: .88rem; }
 
-/* Aviso breve */
 .toast {
   position: fixed; z-index: 60; left: 50%; top: calc(var(--topbar-h) + 12px); transform: translate(-50%, -12px);
   max-width: calc(100% - 28px); padding: 10px 18px; border-radius: 999px; font-size: .9rem; font-weight: 600;
@@ -552,7 +546,7 @@ body.has-cart .footer { padding-bottom: 170px; }
   .grid--3 { grid-template-columns: repeat(3, 1fr); }
 }
 
-/* Agotado (se marca desde el panel /admin/) */
+/* Agotado */
 .dish--soldout .dish__media img { filter: grayscale(.85); opacity: .7; }
 .dish--soldout .dish__name { opacity: .75; }
 .drink.is-soldout { opacity: .55; }
@@ -611,13 +605,11 @@ body.has-cart .footer { padding-bottom: 170px; }
 .section--promos { background: linear-gradient(180deg, #FDF0EA 0%, transparent 100%); }
 .section--promos .section-head__kicker { color: #B3261E; }
 
-/* Todas las tarjetas iguales; el plato destacado solo lleva borde dorado */
 .dish--featured { box-shadow: 0 0 0 2px var(--oro-500), var(--sombra-1, 0 10px 30px -18px rgba(0,0,0,.4)); }
 .dish--featured.dish--promo { box-shadow: 0 0 0 2px rgba(210, 67, 47, .55), 0 18px 36px -22px rgba(120, 20, 10, .5); }
 .grid--3 { grid-auto-rows: 1fr; }
 
-/* Hoteles: todas las tarjetas del mismo tamaño. La descripción larga se lee
-   con "Ver más" DENTRO de la tarjeta (con su barra), sin que la tarjeta crezca. */
+/* Hoteles: tarjetas de alto fijo; "Ver más" abre el texto encima, sin agrandarlas */
 .stay__desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .stay__body { position: relative; }
 .stay__todo {
@@ -629,7 +621,7 @@ body.has-cart .footer { padding-bottom: 170px; }
 .stay__todo h4 { font-family: var(--serif); font-size: 1.5rem; line-height: 1.15; color: var(--vino-700); }
 .stay__todo p:not(.stay__kicker) { color: var(--texto); font-size: .95rem; line-height: 1.6; }
 .stay__todo .btn { align-self: flex-start; margin-top: auto; }
-.stay__mas { align-self: flex-start; margin-top: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: .85rem; font-weight: 700; color: var(--vino-600); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.stay__mas { align-self: flex-start; margin-top: 2px; padding: 4px 0; min-height: 28px; border: 0; background: none; font: inherit; font-size: .85rem; font-weight: 700; color: var(--vino-600); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .stay__name--largo { font-size: clamp(1.4rem, 4.2vw, 1.75rem); }
 .stay__actions { flex-wrap: wrap; }
 @media (min-width: 860px) {

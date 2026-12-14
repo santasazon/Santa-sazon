@@ -22,10 +22,10 @@
 
 ## Hoteles aliados
 
-La sección "Dónde hospedarte" ya está lista, con 3 hoteles de EJEMPLO (el primero con 5 fotos de ejemplo de Unsplash para mostrar la galería) en `js/menu.js` (lista `HOTELES`) que hay que reemplazar antes de publicar. Por cada hotel se necesita:
+La sección "Dónde hospedarte" está lista y los hoteles se editan desde **Panel → Hoteles**. Por cada hotel se necesita:
 
 - [ ] Nombre y municipio
-- [ ] Varias fotos (habitaciones, fachada, zonas comunes), en `img/hoteles/`
+- [ ] Varias fotos (habitaciones, fachada, zonas comunes), (se suben desde el panel)
 - [ ] Descripción corta
 - [ ] Servicios (wifi, parqueadero, desayuno…)
 - [ ] Ubicación en Google Maps

@@ -18,7 +18,7 @@
   background: var(--fondo); color: var(--tinta); text-align: left; font: inherit;
   box-shadow: 0 2px 4px rgba(46, 6, 8, .08), 0 16px 30px -16px rgba(46, 6, 8, .55);
 }
-.promo::after { /* brillo suave de fondo */
+.promo::after {
   content: ""; position: absolute; right: -40px; top: -60px; width: 180px; height: 180px; border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 255, 255, .14), transparent 70%); pointer-events: none;
 }

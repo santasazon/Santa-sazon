@@ -1,0 +1,21 @@
+# Configuración local del asistente y del editor
+.claude/
+.vscode/
+.idea/
+
+# Archivos del sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Secretos: NUNCA se suben (claves, tokens, contraseñas)
+.env
+.env.*
+*.pem
+*.key
+.dev.vars
+
+# Dependencias y archivos generados (para la fase de Cloudflare)
+node_modules/
+.wrangler/
+dist/

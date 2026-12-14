@@ -1,21 +1,21 @@
 SANTA SAZÓN · MENÚ WEB
 ======================
 
-ESTRUCTURA
-  index.html        Estructura de la página
-  css/styles.css    Diseño (colores, letras, tarjetas)
-  data/menu.json    DATOS DEL MENÚ  ← platos, precios, bebidas, sedes, domicilios, eventos y hoteles
-  admin/            PANEL para editar todo lo anterior (…/Santa-sazon/admin/)
-  js/app.js         Funcionamiento (buscador, ventanas, carrito, WhatsApp)
-  img/logo.png      Logo (reemplázalo por el original con el mismo nombre si lo tienes)
-  img/compartir.jpg Imagen que sale al compartir el enlace por WhatsApp/Facebook (1200x630)
-  img/platos/       Fotos de los platos
+ESTRUCTURA (lo que se publica está SOLO en public/; ver README.md)
+  public/index.html                 Página del menú
+  public/data/menu.json             DATOS DEL MENÚ  ← platos, precios, bebidas, sedes, domicilios, eventos y hoteles
+  public/admin/                     PANEL para editar todo lo anterior (…/Santa-sazon/admin/)
+  public/assets/css/                Diseño: menu.css, avisos.css, panel.css
+  public/assets/js/                 Funcionamiento: comun.js (compartido), menu.js, panel.js
+  public/assets/img/marca/          logo.png, textura.png, compartir.jpg (1200x630, al compartir el enlace)
+  public/assets/img/platos/         Fotos de los platos (y mini/ con la copia pequeña)
+  public/assets/img/hoteles/        Fotos de los hoteles aliados
 
 FOTOS DE LOS PLATOS
   LO MÁS FÁCIL: súbelas desde el panel (abre el plato → "Subir foto"). El panel la
   encuadra, la vuelve liviana (formato WebP) y crea la copia pequeña de la tarjeta.
-  A mano: guárdalas en img/platos/ con EXACTAMENTE estos nombres (minúscula, sin tildes).
-  Las que ya están se guardaron en .webp, con una copia pequeña en img/platos/mini/.
+  A mano: guárdalas en public/assets/img/platos/ con EXACTAMENTE estos nombres (minúscula, sin tildes).
+  Las que ya están se guardaron en .webp, con una copia pequeña en public/assets/img/platos/mini/.
   Recomendado: horizontales (4:3), 1200 px de ancho, máximo 250 KB cada una.
   Si falta una foto, esa tarjeta muestra "Foto próximamente".
 
@@ -66,7 +66,7 @@ PANEL DE ADMINISTRACIÓN (la forma fácil de cambiar el menú)
 
   PRIMERA VEZ (una sola vez): en la pantalla de entrada toca "¿Es la primera vez?",
   pega la clave de GitHub (ahí mismo explica cómo sacarla) y crea tu usuario.
-  La clave de GitHub queda guardada CIFRADA con la contraseña en admin/accesos.json:
+  La clave de GitHub queda guardada CIFRADA con la contraseña en public/admin/accesos.json:
   sin una contraseña correcta no sirve para nada.
 
   Pestañas:
