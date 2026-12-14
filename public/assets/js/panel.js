@@ -2213,4 +2213,15 @@
       if (e.status && e.status !== 401) { $("#errorEntrar").textContent = e.message; $("#errorEntrar").hidden = false; }
     });
   }
+  /* Al volver con las flechas del navegador, la página puede salir "congelada" como estaba.
+     Se pregunta al servidor si la sesión sigue abierta; si no, se pide entrar otra vez. */
+  addEventListener("pageshow", e => {
+    if (!e.persisted || local) return;
+    api("/yo").then(yo => {
+      if (!sesion || sesion.usuario !== yo.usuario) location.reload();
+    }).catch(e => {
+      if (e.status !== 401) return; // sin internet: se deja como está
+      sesion = null; data = null; marcarCambio(false); cerrarHoja(); mostrar("entrar");
+    });
+  });
 })();
