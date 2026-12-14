@@ -23,7 +23,7 @@ santa-sazon/
 │     └─ img/                 marca/ · platos/ (+ mini/) · hoteles/
 ├─ docs/                      manual del panel, pendientes (privado, no se publica)
 ├─ scripts/                   herramientas de mantenimiento
-├─ .github/workflows/         publicación automática de public/
+├─ wrangler.jsonc            configuración de Cloudflare (publica solo public/)
 └─ README.md
 ```
 
@@ -35,10 +35,10 @@ guardado, estadísticas) y `db/` (estructura de la base de datos).
 - **Sin instalación ni compilación:** HTML, CSS y JavaScript puros.
 - **El panel guarda en el repositorio** (API de GitHub) `public/data/menu.json` y las fotos
   en `public/assets/img/`. Cada guardado es un commit y dispara la publicación.
-- **Publicación:** `.github/workflows/publicar.yml` revisa que `menu.json` sea válido y
-  publica solo `public/` en GitHub Pages (Settings → Pages → Source: *GitHub Actions*).
-  **Importante:** ese ajuste de Pages se cambia ANTES de unir esta estructura a `main`;
-  si no, Pages sigue publicando la raíz (que ya no tiene index.html) y la página queda en 404.
+- **Publicación:** Cloudflare (Worker `santa-sazon`, cuenta del restaurante) está conectado
+  al repositorio: cada commit en `main` se publica solo en https://santasazon.com.co en
+  menos de un minuto. `wrangler.jsonc` indica que se publica únicamente `public/`.
+  GitHub Pages y la dirección `workers.dev` están apagados.
 - **Caché:** al cambiar un CSS o JS hay que subir el número `?v=N` donde se carga
   (`public/index.html` y `public/admin/index.html`).
 
