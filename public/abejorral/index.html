@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Santa Sazón Abejorral · Restaurante de comida colombiana</title>
+  <meta name="description" content="Santa Sazón en Abejorral, Antioquia: restaurante de comida colombiana y paisa desde 2016. Dirección, horario, cómo llegar y pedidos a domicilio por WhatsApp.">
+  <meta name="theme-color" content="#4A0B0E">
+  <link rel="canonical" href="https://santasazon.com.co/abejorral/">
+  <link rel="apple-touch-icon" href="../assets/img/marca/logo.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Santa Sazón Abejorral">
+  <meta property="og:description" content="Restaurante de comida colombiana y paisa en Abejorral, Antioquia. Horario, cómo llegar y pedidos por WhatsApp.">
+  <meta property="og:url" content="https://santasazon.com.co/abejorral/">
+  <meta property="og:image" content="https://santasazon.com.co/assets/img/marca/compartir.jpg">
+  <meta property="og:locale" content="es_CO">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="../assets/img/marca/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../assets/css/menu.css?v=18">
+  <link rel="stylesheet" href="../assets/css/sede.css?v=1">
+</head>
+<body data-sede="abejorral">
+
+  <header class="topbar">
+    <div class="topbar__inner container">
+      <a class="brand" href="../" aria-label="Santa Sazón, ver el menú">
+        <img src="../assets/img/marca/logo.png" alt="" width="40" height="33">
+        <span>Santa <em>Sazón</em></span>
+      </a>
+      <a class="btn btn--gold btn--sm topbar__cta" href="../?sede=abejorral">Ver el menú</a>
+    </div>
+  </header>
+
+  <section class="hero hero--sede">
+    <div class="hero__bg" aria-hidden="true"></div>
+    <div class="hero__frame" aria-hidden="true"></div>
+    <div class="hero__content container">
+      <img class="hero__logo hero__logo--sede" src="../assets/img/marca/logo.png" alt="Santa Sazón Restaurante y Eventos" width="460" height="380">
+      <p class="hero__eyebrow">Sede Abejorral · Antioquia</p>
+      <h1 class="hero__title">Santa Sazón <span>Abejorral</span></h1>
+      <div class="divider" aria-hidden="true"><span>✦</span></div>
+      <p class="hero__text">Restaurante de comida colombiana y paisa en Abejorral desde 2016. Platos típicos, desayunos, carnes, pescados y pastas hechos en familia, para comer aquí o pedir a domicilio.</p>
+      <p class="sede-estado" id="sedeEstado" hidden></p>
+      <div class="hero__actions">
+        <a class="btn btn--gold btn--lg" href="../?sede=abejorral">Ver el menú y pedir</a>
+        <a class="btn btn--ghost btn--lg" id="sedeWhatsapp" href="https://wa.me/573217511221" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> WhatsApp</a>
+      </div>
+    </div>
+    <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40c240 40 480 40 720 0s480-40 720 0v40H0z"/></svg>
+  </section>
+
+  <main>
+    <section class="section">
+      <div class="container sede-grid">
+        <article class="info-card">
+          <h2 class="sede-card__titulo">Visítanos</h2>
+          <p><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span id="sedeDireccion">Cra. 51 #50-27, Abejorral, Antioquia</span></p>
+          <p><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg><a id="sedeTelefono" href="tel:+573217511221">+57 321 751 1221</a></p>
+          <div class="info-card__actions">
+            <a class="chip chip--solid" id="sedeMapa" href="https://www.google.com/maps/search/?api=1&amp;query=Cra+51+%2350-27+Abejorral+Antioquia" target="_blank" rel="noopener">
+              <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Cómo llegar</a>
+            <a class="chip" href="https://instagram.com/restaurantesantasazon" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-insta"/></svg>@restaurantesantasazon</a>
+          </div>
+        </article>
+        <article class="info-card">
+          <h2 class="sede-card__titulo">Horario</h2>
+          <ul class="hours" id="sedeHorario">
+            <li><span>Lunes a jueves</span><strong>9:00 a.m. – 4:30 p.m.</strong></li>
+            <li><span>Viernes</span><strong>8:00 a.m. – 4:30 p.m.</strong></li>
+            <li><span>Sábado, domingo y festivos</span><strong>8:00 a.m. – 6:00 p.m.</strong></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section section--crema">
+      <div class="container">
+        <header class="section-head">
+          <p class="section-head__kicker">Lo mejor de la casa</p>
+          <h2 class="section-head__title">Especialidades</h2>
+          <div class="divider" aria-hidden="true"><span>✦</span></div>
+        </header>
+        <ul class="sede-platos" id="sedePlatos">
+          <li><b>Festín Paisa</b><span>Fríjoles, arroz, chicharrón, chorizo, huevo, maduro, aguacate y la carne que elijas.</span></li>
+        </ul>
+        <p class="sede-mas"><a class="btn btn--gold" href="../?sede=abejorral">Ver el menú completo con precios</a></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container story">
+        <header class="section-head">
+          <p class="section-head__kicker">Desde 2016</p>
+          <h2 class="section-head__title">Nuestra historia</h2>
+          <div class="divider" aria-hidden="true"><span>✦</span></div>
+        </header>
+        <p>Santa Sazón nació en 2016 en Abejorral, del sueño de una mujer que encontró en su pasión por la cocina la oportunidad de transformar una necesidad en un proyecto de vida. Somos una empresa familiar que trabaja con amor, calidad y dedicación.</p>
+        <p>Apoyamos a los campesinos comprando directamente los frutos de su trabajo, y generamos oportunidades para mujeres cabeza de hogar, que son parte fundamental de nuestro equipo.</p>
+        <p>También organizamos <a href="../#eventos">eventos</a>: cumpleaños, reuniones familiares y celebraciones.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <img src="../assets/img/marca/logo.png" alt="" width="84" height="69">
+      <p><strong>Santa Sazón Restaurante y Eventos</strong><br>Desde 2016 · Abejorral, Antioquia</p>
+      <p class="footer__small"><a href="../">Ver el menú</a></p>
+    </div>
+  </footer>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-moto" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M9 17h6l-3-6H8m7-4h3l3 10"/></symbol>
+    <symbol id="i-insta" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></symbol>
+  </svg>
+  <script src="../assets/js/comun.js?v=15" defer></script>
+  <script src="../assets/js/sede.js?v=1" defer></script>
+</body>
+</html>

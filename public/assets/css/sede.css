@@ -1,0 +1,19 @@
+/* Página de una sede (p. ej. /abejorral/): usa menu.css y agrega solo esto */
+.hero--sede { min-height: auto; padding-top: 110px; padding-bottom: 110px; }
+.hero__logo--sede { width: min(150px, 40vw); }
+.sede-estado { display: inline-flex; align-items: center; gap: 8px; margin: 4px auto 0; padding: 6px 14px; border-radius: 99px; font-weight: 700; font-size: .9rem; background: rgba(255, 251, 245, .12); color: var(--crema-50); }
+.sede-estado::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #E0A39E; }
+.sede-estado.is-open::before { background: #7FD3A0; }
+.sede-grid { display: grid; gap: 20px; }
+@media (min-width: 860px) { .sede-grid { grid-template-columns: 1fr 1fr; } }
+.sede-card__titulo { font-family: var(--serif); font-size: 1.6rem; color: var(--vino-700); margin-bottom: 12px; }
+.info-card p a { color: inherit; }
+.section--crema { background: var(--crema-100); }
+.sede-platos { list-style: none; display: grid; gap: 14px; max-width: 860px; margin: 0 auto; }
+@media (min-width: 860px) { .sede-platos { grid-template-columns: 1fr 1fr; } }
+.sede-platos li { display: grid; gap: 4px; padding: 16px 18px; border-radius: var(--r-lg); background: var(--crema-50); border: 1px solid rgba(201, 162, 75, .28); }
+.sede-platos b { font-family: var(--serif); font-size: 1.3rem; color: var(--vino-700); }
+.sede-platos span { color: var(--texto); font-size: .95rem; }
+.sede-platos em { font-style: normal; font-weight: 700; color: var(--tinta); }
+.sede-mas { text-align: center; margin-top: 26px; }
+.footer__small a { color: inherit; }

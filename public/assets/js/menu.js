@@ -264,6 +264,7 @@
     const e = SS.estadoSede(s);
     return e ? `<span class="open-state ${e.abierta ? "is-open" : "is-closed"} ${clase}"><i aria-hidden="true"></i>${esc(e.texto)}</span>` : "";
   };
+  const SEDES_CON_PAGINA = ["abejorral"]; // tienen su propia página: /abejorral/
   function renderSedes() {
     const horas = s => SS.textoHorario(s);
     const sedes = NEGOCIO.sedes.map(s => `
@@ -276,6 +277,7 @@
         <div class="info-card__actions">
           <a class="chip chip--solid" href="${waLink(s.whatsapp, NEGOCIO.mensajePedido)}" target="_blank" rel="noopener" ${dm("Escribió por WhatsApp", { a: s.nombre, desde: "Sedes" })}>WhatsApp</a>
           ${urlSegura(s.mapa) ? `<a class="chip" href="${esc(s.mapa)}" target="_blank" rel="noopener" ${dm("Sede: cómo llegar", { a: s.nombre })}>Cómo llegar</a>` : ""}
+          ${SEDES_CON_PAGINA.includes(s.id) ? `<a class="chip" href="${esc(s.id)}/">Ver la sede</a>` : ""}
         </div>
       </article>`).join("");
     const redes = NEGOCIO.instagram ? `
