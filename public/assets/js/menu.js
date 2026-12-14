@@ -362,8 +362,14 @@
     const otros = orden.filter(id => deMas[id] && document.getElementById(id) && visible(id)).map(id => [id, deMas[id]]);
     const track = $("#catnav"), mas = $("#catnavMas");
     track.innerHTML = enlaces.map(([id, t]) => `<a href="#${esc(id)}" data-id="${esc(id)}" ${id === "promociones" && !document.getElementById(id) ? "hidden" : ""}>${esc(t)}</a>`).join("");
-    mas.innerHTML = otros.map(([id, t]) => `<a href="#${esc(id)}" data-id="${esc(id)}">${esc(t)}</a>`).join("");
-    $(".catnav__mas").hidden = !otros.length;
+    /* Enlaces extra que se agregan en el panel: https://… o una página de aquí (/abejorral/) */
+    const extra = (PAGINA?.enlaces || []).filter(e => e?.nombre?.trim() && (urlSegura(e.url) || /^\/(?!\/)[\w\-\/.#?=&%]*$/.test(e.url || "")));
+    mas.innerHTML = otros.map(([id, t]) => `<a href="#${esc(id)}" data-id="${esc(id)}">${esc(t)}</a>`).join("")
+      + (extra.length && otros.length ? `<hr>` : "")
+      + extra.map(e => /^https:/i.test(e.url)
+        ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.nombre.trim())}<span aria-hidden="true">↗</span></a>`
+        : `<a href="${esc(e.url)}">${esc(e.nombre.trim())}</a>`).join("");
+    $(".catnav__mas").hidden = !otros.length && !extra.length;
 
     /* Marca la categoría visible. Solo desplaza la barra horizontalmente
        (nunca la página), para que el scroll no se trabe en el celular. */
@@ -443,6 +449,15 @@
       };
       if ("onscrollend" in window) addEventListener("scrollend", corregir, { once: true });
       else setTimeout(corregir, 900);
+    });
+  }
+  /* Acceso escondido al panel: tocar 5 veces seguidas el logo del pie de página */
+  function initAccesoPanel() {
+    const logo = $(".footer img"); if (!logo) return;
+    let toques = 0, t;
+    logo.addEventListener("click", () => {
+      clearTimeout(t); t = setTimeout(() => { toques = 0; }, 2500);
+      if (++toques >= 5) location.href = "admin/";
     });
   }
   function initBordesNav() {
@@ -973,7 +988,7 @@
   renderHoteles();
   ordenarPagina();
   renderNav();
-  initBordesNav(); initMasNav(); initSaltos();
+  initBordesNav(); initMasNav(); initSaltos(); initAccesoPanel();
   initBuscador();
   initDialogs();
   initDetalle();

@@ -514,6 +514,17 @@
       </div>`).join("")}
       <button type="button" class="boton boton--agregar" data-act="agregar" data-path="${path}" data-tpl="${tpl}">${txtAgregar}</button>`;
   }
+  function tarjetaEnlaces() {
+    data.pagina ||= {};
+    return `<section class="tarjeta"><div class="tarjeta__cabeza"><h2>Enlaces extra en “Más”<small>Aparecen al final del botón “☰ Más” de la barra de arriba de la página.</small></h2></div><div class="tarjeta__cuerpo">
+      ${lista("pagina.enlaces", "enlace", "+ Agregar enlace", p => `
+        <div class="fila2">
+          ${campo("Nombre", p + ".nombre", "texto", { ph: "Ej. Sede Abejorral", max: 40 })}
+          ${campo("Dirección (enlace)", p + ".url", "texto", { ph: "https://… o /abejorral/" })}
+        </div>`, "este enlace")}
+      <p class="ayuda">Escribe una dirección completa que empiece por <b>https://</b> (Instagram, Google Maps, un formulario…) o una página de aquí que empiece por <b>/</b>, como <b>/abejorral/</b>. Si la dirección no es válida, el enlace no se muestra.</p>
+    </div></section>`;
+  }
   function tarjetaOrden() {
     const orden = SS.ordenPagina(data.pagina), ocultas = data.pagina?.ocultas || [];
     const nombre = Object.fromEntries(SS.BLOQUES);
@@ -536,6 +547,7 @@
     return `
       <div class="titulo"><h1>Restaurante</h1><p>Orden de la página, direcciones, horarios, domicilios y eventos.</p></div>
       ${tarjetaOrden()}
+      ${tarjetaEnlaces()}
       <section class="tarjeta"><div class="tarjeta__cabeza"><h2>Sedes</h2></div><div class="tarjeta__cuerpo">
         ${lista("negocio.sedes", "sede", "+ Agregar sede", p => `
           <div class="fila2">
@@ -1378,7 +1390,8 @@
     sede: () => ({ id: "sede-" + Date.now().toString(36), nombre: "", direccion: "", telefono: "", whatsapp: "", mapa: "", horas: structuredClone(sedes()[0]?.horas || { semana: [null, null, null, null, null, null, null], festivos: null }) }),
     horario: () => ({ dias: "", horas: "" }),
     domicilio: () => ({ sede: "", zonas: "", costo: "" }),
-    dato: () => ({ titulo: "", texto: "" })
+    dato: () => ({ titulo: "", texto: "" }),
+    enlace: () => ({ nombre: "", url: "" })
   };
 
   async function accion(b) {
@@ -1991,7 +2004,7 @@
     if (cats(a) !== cats(d)) cosas.push("categorías y orden");
     if (J(a.negocio) !== J(d.negocio)) cosas.push("datos del restaurante");
     if (J(a.hoteles) !== J(d.hoteles)) cosas.push("hoteles");
-    if (J(a.pagina) !== J(d.pagina)) cosas.push("orden de la página");
+    if (J(a.pagina) !== J(d.pagina)) cosas.push("orden de la página y enlaces de “Más”");
     if (J(a.catalogos || {}) !== J(d.catalogos || {})) cosas.push("etiquetas e íconos");
     const promos = x => J((x.menu || []).flatMap(s => (s.grupos || []).flatMap(g => (g.platos || []).map(p => p.promo || null))));
     if (promos(a) !== promos(d)) cosas.unshift("promociones");
