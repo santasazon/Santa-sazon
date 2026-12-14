@@ -732,10 +732,6 @@
       "multiple": true,
       "valores": [
         {
-          "nombre": "Calentado",
-          "extra": 4000
-        },
-        {
           "nombre": "maicitos",
           "extra": 2000
         }
