@@ -127,16 +127,7 @@
       "mensaje": "Hola Santa Sazón, quiero cotizar un evento 🎉\nTipo de evento: \nFecha: \nNúmero de personas: \nLugar (restaurante o externo):"
     }
   },
-  "anuncios": [
-    {
-      "texto": "prueba",
-      "desde": "2026-12-14",
-      "hasta": "2026-12-14",
-      "titulo": "funciona",
-      "plato": "Costilla en Salsa BBQ de Bocadillo",
-      "emoji": "🏆"
-    }
-  ],
+  "anuncios": [],
   "menu": [
     {
       "id": "especialidades",
@@ -916,5 +907,16 @@
       "web": "https://www.instagram.com/laramada_abejorral/",
       "whatsapp": "573177338875"
     }
-  ]
+  ],
+  "pagina": {
+    "orden": [
+      "menu",
+      "bebidas",
+      "hoteles",
+      "domicilios",
+      "eventos",
+      "historia",
+      "contacto"
+    ]
+  }
 }
