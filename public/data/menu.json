@@ -146,10 +146,7 @@
               "descripcion": "Fríjoles, arroz, ensalada, arepa, huevo frito, chicharrón, chorizo, tajada de maduro, aguacate y la carne que elijas (cañón, pechuga, res o carne molida). La abundancia de nuestra tierra en un solo plato. ¿Te atreves a terminarlo?",
               "opciones": [
                 "carne"
-              ],
-              "agotadoHoy": {
-                "abejorral": "2026-12-14"
-              }
+              ]
             },
             {
               "nombre": "Típico Caribeño",
