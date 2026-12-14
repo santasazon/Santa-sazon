@@ -659,3 +659,27 @@ body.has-cart .footer { padding-bottom: 170px; }
   .catnav__marco:not(.hay-izq) .catnav__flecha--izq, .catnav__marco:not(.hay-der) .catnav__flecha--der { display: none; }
   .catnav__flecha:hover { background: var(--vino-700); }
 }
+
+/* Sedes y horario: una tarjeta ancha por sede (datos a un lado, horario al otro) */
+#infoSedes { display: grid; gap: 20px; max-width: 920px; margin: 0 auto; grid-template-columns: 1fr; }
+.sede-card { display: grid; gap: 22px; padding: 26px; border-radius: var(--r-lg); background: var(--crema-50); box-shadow: var(--sombra-2); border: 1px solid rgba(201, 162, 75, .28); }
+@media (min-width: 720px) { .sede-card { grid-template-columns: 1.1fr 1fr; gap: 32px; padding: 32px; } }
+.sede-card h3 { font-family: var(--serif); font-size: 1.9rem; color: var(--vino-700); line-height: 1.1; margin-bottom: 10px; }
+.sede-card .open-state { margin-bottom: 14px; }
+.sede-card__dato { display: flex; align-items: flex-start; gap: 9px; color: var(--texto); margin-top: 8px; }
+.sede-card__dato .icon { flex: none; margin-top: 3px; color: var(--oro-700); fill: none; }
+.sede-card__dato a { color: inherit; }
+.sede-card__acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.sede-card__horario { padding: 18px 20px; border-radius: var(--r-md, 14px); background: #fff; border: 1px solid rgba(201, 162, 75, .22); align-self: start; }
+.sede-card__horario h4 { display: flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--oro-700); margin-bottom: 10px; }
+.sede-card__horario h4 .icon { fill: none; }
+.horario { list-style: none; display: grid; }
+.horario li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px dashed rgba(201, 162, 75, .35); color: var(--texto); font-size: .95rem; }
+.horario li:first-child { border-top: 0; }
+.horario strong { color: var(--tinta); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sedes-redes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; margin: 26px 0 40px; color: var(--texto); font-weight: 600; }
+@media (max-width: 420px) {
+  .sede-card { padding: 22px 18px; }
+  .sede-card__horario { padding: 14px 16px; }
+  .horario li { font-size: .9rem; }
+}

@@ -268,25 +268,26 @@
   function renderSedes() {
     const horas = s => SS.textoHorario(s);
     const sedes = NEGOCIO.sedes.map(s => `
-      <article class="info-card">
-        <h3>${esc(s.nombre)}</h3>
-        ${estadoHTML(s)}
-        <p><svg class="icon"><use href="#i-pin"/></svg>${esc(s.direccion)}</p>
-        <p>${esc(s.telefono)}</p>
-        ${horas(s).length ? `<ul class="hours">${horas(s).map(h => `<li><span>${esc(h.dias)}</span><strong>${esc(h.horas)}</strong></li>`).join("")}</ul>` : ""}
-        <div class="info-card__actions">
-          <a class="chip chip--solid" href="${waLink(s.whatsapp, NEGOCIO.mensajePedido)}" target="_blank" rel="noopener" ${dm("Escribió por WhatsApp", { a: s.nombre, desde: "Sedes" })}>WhatsApp</a>
-          ${urlSegura(s.mapa) ? `<a class="chip" href="${esc(s.mapa)}" target="_blank" rel="noopener" ${dm("Sede: cómo llegar", { a: s.nombre })}>Cómo llegar</a>` : ""}
-          ${SEDES_CON_PAGINA.includes(s.id) ? `<a class="chip" href="${esc(s.id)}/">Ver la sede</a>` : ""}
+      <article class="sede-card">
+        <div class="sede-card__info">
+          <h3>${esc(s.nombre)}</h3>
+          ${estadoHTML(s)}
+          ${s.direccion ? `<p class="sede-card__dato"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>${esc(s.direccion)}</p>` : ""}
+          ${s.telefono ? `<p class="sede-card__dato"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg><a href="tel:${esc(String(s.telefono).replace(/[^\d+]/g, ""))}">${esc(s.telefono)}</a></p>` : ""}
+          <div class="sede-card__acciones">
+            <a class="chip chip--solid" href="${waLink(s.whatsapp, NEGOCIO.mensajePedido)}" target="_blank" rel="noopener" ${dm("Escribió por WhatsApp", { a: s.nombre, desde: "Sedes" })}><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</a>
+            ${urlSegura(s.mapa) ? `<a class="chip" href="${esc(s.mapa)}" target="_blank" rel="noopener" ${dm("Sede: cómo llegar", { a: s.nombre })}><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Cómo llegar</a>` : ""}
+            ${SEDES_CON_PAGINA.includes(s.id) ? `<a class="chip" href="${esc(s.id)}/">Ver la sede</a>` : ""}
+          </div>
         </div>
+        ${horas(s).length ? `<div class="sede-card__horario">
+          <h4><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Horario</h4>
+          <ul class="horario">${horas(s).map(h => `<li><span>${esc(h.dias)}</span><strong>${esc(h.horas)}</strong></li>`).join("")}</ul>
+        </div>` : ""}
       </article>`).join("");
     const redes = NEGOCIO.instagram ? `
-      <article class="info-card info-card--slim">
-        <h3>Síguenos</h3>
-        <div class="info-card__actions">
-          <a class="chip" href="https://instagram.com/${esc(NEGOCIO.instagram)}" target="_blank" rel="noopener" ${dm("Abrió Instagram")}><svg class="icon"><use href="#i-insta"/></svg>@${esc(NEGOCIO.instagram)}</a>
-        </div>
-      </article>` : "";
+      <p class="sedes-redes">Síguenos en Instagram
+        <a class="chip" href="https://instagram.com/${esc(NEGOCIO.instagram)}" target="_blank" rel="noopener" ${dm("Abrió Instagram")}><svg class="icon" aria-hidden="true"><use href="#i-insta"/></svg>@${esc(NEGOCIO.instagram)}</a></p>` : "";
     $("#infoSedes").innerHTML = sedes + redes;
 
     $("#infoDomicilios").innerHTML = NEGOCIO.domicilios.map(d => `
