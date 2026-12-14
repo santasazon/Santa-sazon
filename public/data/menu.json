@@ -46,50 +46,6 @@
             "cierra": "18:00"
           }
         }
-      },
-      {
-        "id": "itagui",
-        "nombre": "Itagüí · Suramérica",
-        "direccion": "Cra. 52D, Cl. 75 AA Sur #280 · Mall Suramérica, primer piso",
-        "telefono": "+57 323 561 1673",
-        "whatsapp": "573235611673",
-        "mapa": "https://www.google.com/maps/search/?api=1&query=Mall+Suram%C3%A9rica+Itag%C3%BC%C3%AD",
-        "horas": {
-          "semana": [
-            {
-              "abre": "08:00",
-              "cierra": "18:00"
-            },
-            {
-              "abre": "09:00",
-              "cierra": "16:30"
-            },
-            {
-              "abre": "09:00",
-              "cierra": "16:30"
-            },
-            {
-              "abre": "09:00",
-              "cierra": "16:30"
-            },
-            {
-              "abre": "09:00",
-              "cierra": "16:30"
-            },
-            {
-              "abre": "08:00",
-              "cierra": "16:30"
-            },
-            {
-              "abre": "08:00",
-              "cierra": "18:00"
-            }
-          ],
-          "festivos": {
-            "abre": "08:00",
-            "cierra": "18:00"
-          }
-        }
       }
     ],
     "instagram": "restaurantesantasazon",
