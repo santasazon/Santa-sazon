@@ -10,6 +10,7 @@
   const CLAVE_SEDE = "santasazon-sede";
   const BORRADOR = new URLSearchParams(location.search).get("vista") === "borrador";
   let SEDE = null;
+  const SUAVE = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   const sedeActual = () => NEGOCIO.sedes?.find(s => s.id === SEDE) || null;
 
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
@@ -122,7 +123,7 @@
     if (pr) clases.push("dish--promo");
     const accion = p.precio == null || p.agotado ? "" : p.fuera ? `<span class="dish__later">${esc(p.fuera)}</span>` : `<span class="dish__add">+ Agregar</span>`;
     return `
-      <article class="${clases.join(" ")}" data-idx="${idx}" tabindex="0" role="button" aria-label="Ver ${esc(p.nombre)}">
+      <article class="${clases.join(" ")}" data-idx="${idx}" tabindex="0" role="button" aria-label="${esc(p.nombre)}, ${p.agotado ? "agotado por hoy" : p.precio != null ? pesos(pr && pr.tipo !== "2x1" ? SS.precioPromo(p.precio, pr) : p.precio) : "precio próximamente"}">
         <div class="dish__media">
           <img src="${esc(fotoMini(p.foto))}" data-full="${esc(rutaFoto(RUTA_FOTOS, p.foto || ""))}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="800" height="600">
           <div class="placeholder"><svg class="icon"><use href="#i-plato"/></svg>Foto próximamente</div>
@@ -208,6 +209,7 @@
           </div>
         </section>`;
     $("#secciones").innerHTML = promos + html;
+    $("#secciones").removeAttribute("aria-busy");
 
     $$("#secciones .dish__media img").forEach(img => {
       const fallo = () => {
@@ -307,7 +309,7 @@
           <div class="stay__body">
             <p class="stay__kicker"><span class="stay__num">${String(i + 1).padStart(2, "0")}</span><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>${esc(h.municipio || "")}</p>
             <h3 class="stay__name ${h.nombre.length > 22 ? "stay__name--largo" : ""}">${esc(h.nombre)}</h3>
-            ${h.descripcion ? `<p class="stay__desc">${esc(h.descripcion)}</p>${h.descripcion.length > 150 ? `<button type="button" class="stay__mas" data-leer-mas aria-expanded="false">Ver más</button>
+            ${h.descripcion ? `<p class="stay__desc">${esc(h.descripcion)}</p>${h.descripcion.length > 60 ? `<button type="button" class="stay__mas" data-leer-mas aria-expanded="false" hidden>Ver más</button>
               <div class="stay__todo" hidden><p class="stay__kicker">Sobre el hotel</p><h4>${esc(h.nombre)}</h4><p>${esc(h.descripcion)}</p>
                 <button type="button" class="btn btn--gold btn--sm" data-leer-mas>Cerrar</button></div>` : ""}` : ""}
             ${h.servicios?.length ? `<ul class="stay__amenities">${h.servicios.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
@@ -315,7 +317,7 @@
             <div class="stay__actions">
               ${h.whatsapp
                 ? `<a class="chip chip--solid" href="${waLink(h.whatsapp, "Hola, vengo de parte de Santa Sazón y quiero información para hospedarme.")}" target="_blank" rel="noopener" ${dm("Hotel: escribió por WhatsApp", { hotel: h.nombre })}><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</a>`
-                : `<span class="chip chip--solid is-disabled" title="Número pendiente"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</span>`}
+                : ""}
               <a class="chip" href="${esc(urlSegura(h.mapa) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${h.nombre} ${h.municipio || ""} Antioquia`)}`)}" target="_blank" rel="noopener" ${dm("Hotel: cómo llegar", { hotel: h.nombre })}><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Cómo llegar</a>
               ${urlSegura(h.web) ? `<a class="chip" href="${esc(h.web)}" target="_blank" rel="noopener" ${dm("Hotel: abrió su página", { hotel: h.nombre })}>Ver hotel</a>` : ""}
             </div>
@@ -346,7 +348,7 @@
       const a = $(`a[data-id="${id}"]`, track);
       if (a) {
         const destino = a.offsetLeft - (track.clientWidth - a.offsetWidth) / 2;
-        track.scrollTo({ left: Math.max(0, destino), behavior: "smooth" });
+        track.scrollTo({ left: Math.max(0, destino), behavior: SUAVE });
       }
     };
     obsNav = new IntersectionObserver(entradas => {
@@ -356,6 +358,31 @@
     observarNav();
   }
   let obsNav = null, idsNav = [];
+
+  /* "Ver más" solo cuando la descripción no cabe en la tarjeta */
+  function revisarVerMas() {
+    $$(".stay").forEach(c => {
+      const d = $(".stay__desc", c), b = $(".stay__mas", c);
+      if (d && b) b.hidden = d.scrollHeight <= d.clientHeight + 1;
+    });
+  }
+
+  /* Barra de categorías: desvanecido y flechas cuando hay más a un lado */
+  function bordesNav() {
+    const track = $("#catnav"), marco = track.parentElement;
+    marco.classList.toggle("hay-izq", track.scrollLeft > 4);
+    marco.classList.toggle("hay-der", track.scrollLeft + track.clientWidth < track.scrollWidth - 4);
+  }
+  function initBordesNav() {
+    const track = $("#catnav");
+    track.addEventListener("scroll", bordesNav, { passive: true });
+    $$("[data-nav-mover]").forEach(b => b.addEventListener("click", () =>
+      track.scrollBy({ left: Number(b.dataset.navMover) * track.clientWidth * 0.7, behavior: SUAVE })));
+    let t;
+    addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { bordesNav(); revisarVerMas(); }, 150); });
+    document.fonts?.ready.then(() => { bordesNav(); revisarVerMas(); });
+    bordesNav(); revisarVerMas();
+  }
   /* Al volver a dibujar el menú (cambio de sede) hay que vigilar las secciones nuevas */
   function observarNav() {
     const ap = $('#catnav a[data-id="promociones"]'); if (ap) ap.hidden = !document.getElementById("promociones");
@@ -517,7 +544,7 @@
     galeria = initCarrusel($("#galeriaCarrusel .carousel"), inicio, i => {
       $("#galeriaCuenta").textContent = `${i + 1} / ${fotos.length}`;
       minis.forEach((m, j) => m.classList.toggle("is-active", i === j));
-      minis[i]?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+      minis[i]?.scrollIntoView({ block: "nearest", inline: "center", behavior: SUAVE });
     });
   }
   function initGaleria() {
@@ -595,9 +622,9 @@
           <span class="cart-item__price">${pesos(totalLinea(it))}${it.dosx1 ? ` <em class="cart-item__promo">2x1${it.cant < 2 ? " · agrega otro gratis" : ""}</em>` : ""}</span>
         </div>
         <div class="qty qty--sm">
-          <button type="button" data-menos="${i}" aria-label="Quitar uno">−</button>
+          <button type="button" data-menos="${i}" aria-label="Quitar uno de ${esc(it.nombre)}">−</button>
           <span>${it.cant}</span>
-          <button type="button" data-mas="${i}" aria-label="Agregar uno">+</button>
+          <button type="button" data-mas="${i}" aria-label="Agregar uno de ${esc(it.nombre)}">+</button>
         </div>
       </li>`).join("") : `<li class="cart-empty">Tu pedido está vacío. Agrega platos desde el menú.</li>`;
     $("#carritoTotal").textContent = pesos(totalCarrito());
@@ -826,12 +853,36 @@
     if (pedida && SEDE === pedida) try { localStorage.setItem(CLAVE_SEDE, SEDE); } catch { /* */ }
   }
 
+  /* ---------- Datos para Google (ficha de restaurante por sede) ---------- */
+  function datosGoogle() {
+    if (BORRADOR) return;
+    const url = location.origin + location.pathname;
+    const dias = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const sedes = (NEGOCIO.sedes || []).map(s => ({
+      "@type": "Restaurant",
+      name: `${NEGOCIO.nombre || "Santa Sazón"} · ${s.nombre}`,
+      url, menu: url, image: new URL("assets/img/marca/compartir.jpg", url).href,
+      servesCuisine: "Colombiana", priceRange: "$$", acceptsReservations: true,
+      telephone: s.telefono || undefined,
+      address: { "@type": "PostalAddress", streetAddress: s.direccion, addressLocality: s.municipio || s.nombre.split(/\s*[·-]\s*/)[0], addressRegion: "Antioquia", addressCountry: "CO" },
+      openingHoursSpecification: (s.horas?.semana || []).map((h, i) => h?.abre && h?.cierra
+        ? { "@type": "OpeningHoursSpecification", dayOfWeek: dias[i], opens: h.abre, closes: h.cierra } : null).filter(Boolean),
+      sameAs: NEGOCIO.instagram ? [`https://www.instagram.com/${NEGOCIO.instagram}/`] : undefined
+    }));
+    if (!sedes.length) return;
+    const el = document.createElement("script");
+    el.type = "application/ld+json";
+    el.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": sedes }).replace(/</g, "\\u003c");
+    document.head.appendChild(el);
+  }
+
   /* ---------- Inicio ---------- */
   try {
     await cargarDatos();
   } catch (err) {
     console.error(err);
     $("#secciones").innerHTML = `<div class="container"><p class="search__empty">No pudimos cargar el menú. Revisa tu conexión y recarga la página.</p></div>`;
+    $("#secciones").removeAttribute("aria-busy");
     return;
   }
   if (BORRADOR) {
@@ -839,6 +890,7 @@
     document.body.insertAdjacentHTML("afterbegin", `<div class="preview-bar">Vista previa · así se verá cuando publiques. Los clientes todavía no lo ven.</div>`);
   }
   cargarEstadisticas();
+  datosGoogle();
   renderMenu();
   renderBebidas();
   renderSedeBar();
@@ -847,6 +899,7 @@
   renderEventos();
   renderHoteles();
   renderNav();
+  initBordesNav();
   initBuscador();
   initDialogs();
   initDetalle();

@@ -3,7 +3,7 @@
    ===================================================================== */
 :root {
   --vino-900: #2E0608; --vino-800: #4A0B0E; --vino-700: #5E0F12; --vino-600: #7A1A1E;
-  --oro-300: #EBD08F; --oro-500: #C9A24B; --oro-700: #8E6E25;
+  --oro-300: #EBD08F; --oro-500: #C9A24B; --oro-700: #7A5C17;
   --crema-50: #FFFBF5; --crema-100: #FBF5EC; --crema-200: #F3E8D8; --crema-300: #E6D3B8;
   --tinta: #2A1714; --texto: #5B4741; --suave: #7a6760; /* contraste AA */
   --verde: #1d7a46; --verde-bg: #e3f4ea; --rojo: #b3261e; --rojo-bg: #fbe7e5;
@@ -65,7 +65,7 @@ button { cursor: pointer; }
 .interruptor__texto { display: grid; }
 .interruptor__texto b { font-weight: 700; }
 .interruptor__texto small { color: var(--suave); font-size: .83rem; }
-.interruptor input { appearance: none; -webkit-appearance: none; width: 50px; height: 30px; border-radius: 99px; background: #d9cfc6; position: relative; flex-shrink: 0; cursor: pointer; transition: background .2s; }
+.interruptor input { appearance: none; -webkit-appearance: none; width: 50px; height: 30px; border-radius: 99px; background: #a8998f; position: relative; flex-shrink: 0; cursor: pointer; transition: background .2s; }
 .interruptor input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
 .interruptor input:checked { background: var(--verde); }
 .interruptor input:checked::after { transform: translateX(20px); }

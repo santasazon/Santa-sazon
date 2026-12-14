@@ -6,6 +6,8 @@
   <title>Santa Sazón · Restaurante y Eventos · Menú</title>
   <meta name="description" content="Menú de Santa Sazón Restaurante y Eventos. Comida colombiana desde 2016 en Abejorral e Itagüí (Mall Suramérica). Pide por WhatsApp.">
   <meta name="theme-color" content="#4A0B0E">
+  <link rel="canonical" href="https://juand123-marker.github.io/Santa-sazon/">
+  <link rel="apple-touch-icon" href="assets/img/marca/logo.png">
 
   <!-- Vista previa al compartir el enlace (WhatsApp, Facebook) -->
   <meta property="og:type" content="website">
@@ -22,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/menu.css?v=17">
+  <link rel="stylesheet" href="assets/css/menu.css?v=18">
   <link rel="stylesheet" href="assets/css/avisos.css?v=3">
 </head>
 <body>
@@ -37,7 +39,11 @@
       <button class="btn btn--gold btn--sm topbar__cta" type="button" data-pedir>Pedir</button>
     </div>
     <nav class="catnav" aria-label="Categorías del menú">
-      <div class="catnav__track container" id="catnav"></div>
+      <div class="catnav__marco container">
+        <button type="button" class="catnav__flecha catnav__flecha--izq" data-nav-mover="-1" aria-label="Ver categorías anteriores" tabindex="-1">‹</button>
+        <div class="catnav__track" id="catnav"></div>
+        <button type="button" class="catnav__flecha catnav__flecha--der" data-nav-mover="1" aria-label="Ver más categorías" tabindex="-1">›</button>
+      </div>
     </nav>
   </header>
 
@@ -77,7 +83,7 @@
       <div class="sedebar" id="sedeBar" hidden></div>
       <div class="promos" id="anuncios" hidden></div>
     </div>
-    <div id="secciones"></div>
+    <div id="secciones" aria-busy="true"><p class="search__empty">Cargando el menú…</p></div>
   </main>
 
   <!-- ================= BEBIDAS ================= -->
@@ -253,7 +259,7 @@
         </fieldset>
 
         <label class="field"><span>Nombre</span><input name="nombre" required autocomplete="name" maxlength="60"></label>
-        <label class="field" id="campoDireccion"><span>Dirección y barrio</span><input name="direccion" autocomplete="street-address" maxlength="140" placeholder="Ej. Cra 50 #20-10, barrio Centro, apto 301"></label>
+        <label class="field" id="campoDireccion"><span>Dirección y barrio</span><input name="direccion" autocomplete="address-line1" maxlength="140" placeholder="Ej. Cra 50 #20-10, barrio Centro, apto 301"></label>
         <label class="field"><span>Forma de pago</span>
           <select name="pago">
             <option>Efectivo</option>
@@ -286,6 +292,6 @@
   </svg>
 
   <script src="assets/js/comun.js?v=14" defer></script>
-  <script src="assets/js/menu.js?v=18" defer></script>
+  <script src="assets/js/menu.js?v=20" defer></script>
 </body>
 </html>

@@ -18,9 +18,10 @@
   --oro-300: #EBD08F;
   --oro-400: #D9B562;
   --oro-500: #C9A24B;
-  --oro-700: #84661F; /* contraste AA sobre crema */
+  --oro-700: #7A5C17; /* contraste AA sobre crema */
   --tinta: #2A1714;
   --texto: #5B4741;
+  --whatsapp: #0E7A3F; /* verde WhatsApp con contraste AA para texto blanco */
 
   --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -167,7 +168,7 @@ main { position: relative; }
   padding: 0 18px; height: 54px; box-shadow: var(--sombra-2); color: var(--texto);
 }
 .search input { flex: 1; border: 0; background: none; font: inherit; color: var(--tinta); height: 100%; outline: none; min-width: 0; }
-.search input::placeholder { color: #9A8780; }
+.search input::placeholder { color: var(--texto); opacity: .8; }
 .search__empty { text-align: center; color: var(--texto); margin-top: 28px; }
 
 .section { padding: 56px 0 8px; }
@@ -441,7 +442,7 @@ main { position: relative; }
 .fab {
   position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 45;
   width: 60px; height: 60px; border-radius: 50%; border: 0;
-  display: grid; place-items: center; color: #fff; background: #25D366;
+  display: grid; place-items: center; color: #fff; background: var(--whatsapp);
   box-shadow: 0 12px 26px -8px rgba(0, 0, 0, .5), inset 0 -3px 0 rgba(0, 0, 0, .12);
 }
 .fab .icon { width: 30px; height: 30px; }
@@ -520,7 +521,7 @@ body.has-cart .footer { padding-bottom: 170px; }
   border: 1px solid var(--crema-300); border-radius: var(--r-sm); padding: 11px 12px;
 }
 .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--oro-500); outline-offset: 0; border-color: transparent; }
-.btn--whatsapp { margin-top: 20px; color: #fff; background: #1FA855; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .5); }
+.btn--whatsapp { margin-top: 20px; color: #fff; background: var(--whatsapp); box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .5); }
 .link-btn { justify-self: center; margin-top: 10px; background: none; border: 0; color: var(--texto); text-decoration: underline; font-size: .88rem; }
 
 .toast {
@@ -637,4 +638,24 @@ body.has-cart .footer { padding-bottom: 170px; }
   .stay__amenities { margin-top: 12px; }
   .stay__perk { margin-top: 14px; }
   .stay__actions { margin-top: 16px; }
+}
+.search:focus-within { outline: 2px solid var(--oro-500); outline-offset: 2px; box-shadow: var(--sombra-2), 0 0 0 4px var(--vino-700); }
+.carousel__dots button { padding: 8px; box-sizing: content-box; background-clip: content-box; box-shadow: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45)); }
+
+/* Barra de categorías: desvanecido en el borde que tiene más y flechas en computador */
+.catnav__marco { position: relative; }
+.catnav__marco.hay-der .catnav__track { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+.catnav__marco.hay-izq .catnav__track { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px); mask-image: linear-gradient(90deg, transparent, #000 56px); }
+.catnav__marco.hay-izq.hay-der .catnav__track { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); }
+.catnav__flecha { display: none; }
+@media (min-width: 860px) and (hover: hover) {
+  .catnav__flecha {
+    position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; padding: 0 0 2px;
+    transform: translateY(-50%); border-radius: 50%; border: 1px solid rgba(235, 208, 143, .45);
+    background: var(--vino-900); color: var(--oro-300); font-size: 1.4rem; line-height: 1; box-shadow: 0 4px 12px rgba(0, 0, 0, .4);
+  }
+  .catnav__flecha--izq { left: 4px; }
+  .catnav__flecha--der { right: 4px; }
+  .catnav__marco:not(.hay-izq) .catnav__flecha--izq, .catnav__marco:not(.hay-der) .catnav__flecha--der { display: none; }
+  .catnav__flecha:hover { background: var(--vino-700); }
 }

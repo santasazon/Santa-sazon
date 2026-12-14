@@ -25,6 +25,7 @@
   const RUTA_JSON_ANTES = "data/menu.json"; // ruta antes de la reorganización (historial)
   const leerVersion = sha => gh(`${rutaApi(RUTA_JSON)}?ref=${sha}`).catch(e => { if (e.status !== 404) throw e; return gh(`${rutaApi(RUTA_JSON_ANTES)}?ref=${sha}`); });
   const CLAVE_SESION = "santasazon-panel-v2";
+  const SUAVE = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   const ES_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const ITERACIONES = 600000;
   const TITULOS_AVISO = ["Plato del día", "Promoción", "Nuevo en el menú", "Aviso importante", "Solo por hoy", "Fin de semana",
@@ -50,8 +51,9 @@
     const el = $("#aviso");
     el.textContent = texto;
     el.className = "aviso visible" + (tipo ? " aviso--" + tipo : "");
+    el.setAttribute("role", tipo === "error" ? "alert" : "status");
     clearTimeout(avisoT);
-    avisoT = setTimeout(() => el.classList.remove("visible"), ms);
+    if (tipo !== "error") avisoT = setTimeout(() => el.classList.remove("visible"), ms);
   }
 
   /* ---------------- Cifrado ---------------- */
@@ -74,6 +76,11 @@
     return { usuario, nombre, sal: aB64(sal), iter: ITERACIONES, llave: await cifrar(await derivar(clave, sal, ITERACIONES), masterRaw) };
   }
   const usuarioValido = u => /^[a-z0-9._-]{3,20}$/.test(u);
+  async function llaveVigente(acc, masterRaw) {
+    if (!acc?.token) throw new Error("El panel no está configurado todavía.");
+    try { await descifrar(await llaveMaestra(masterRaw), acc.token); }
+    catch { throw new Error("La llave del panel cambió. Cierra sesión y vuelve a entrar."); }
+  }
 
   /* ---------------- GitHub ---------------- */
   async function gh(ruta, opts = {}, token = sesion?.token) {
@@ -493,7 +500,7 @@
     data.bebidas.forEach(g => g.items.forEach(b => { if (ag(b)) agotados.push(b); }));
     const boton = path => {
       const no = ag(obtener(path));
-      return `<button type="button" class="hay ${no ? "hay--no" : "hay--si"}" data-act="hay" data-path="${path}" data-sede="${esc(sid)}">${no ? "Agotado" : "Hay"}</button>`;
+      return `<button type="button" class="hay ${no ? "hay--no" : "hay--si"}" data-act="hay" data-path="${path}" data-sede="${esc(sid)}" aria-pressed="${no}">${no ? "✕ Agotado" : "✓ Hay"}</button>`;
     };
     const platos = data.menu.map((s, si) => {
       const filas = [];
@@ -660,9 +667,10 @@
   const PANTALLAS = { platos: pantallaPlatos, agotados: pantallaAgotados, bebidas: pantallaBebidas, restaurante: pantallaRestaurante, hoteles: pantallaHoteles, cuenta: pantallaCuenta };
 
   function renderVista() {
-    $$("[data-vista]").forEach(b => b.classList.toggle("activo", b.dataset.vista === vista));
+    $$("[data-vista]").forEach(b => { const on = b.dataset.vista === vista; b.classList.toggle("activo", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     const foco = document.activeElement?.matches?.("[data-buscar]");
     $("#vista").innerHTML = PANTALLAS[vista]();
+    marcarPresionados($("#vista"));
     if (foco) { const i = $("[data-buscar]"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
   }
   function irA(v) {
@@ -1304,8 +1312,16 @@
     const y = cuerpo.scrollTop;
     const { titulo, html } = HOJAS[hoja.tipo](hoja.path);
     $("#hojaTitulo").textContent = titulo;
+    const a = cuerpo.contains(document.activeElement) ? document.activeElement : null;
+    const sel = a && ["act", "path", "i", "valor", "abrir"].filter(k => a.dataset[k] != null)
+      .map(k => `[data-${k}="${CSS.escape(a.dataset[k])}"]`).join("");
     cuerpo.innerHTML = html;
+    marcarPresionados(cuerpo);
     cuerpo.scrollTop = y;
+    if (sel) cuerpo.querySelector(sel + ":not([disabled])")?.focus({ preventScroll: true });
+  }
+  function marcarPresionados(raiz) {
+    $$(".segmento button, .chip:not(.chip--nueva)", raiz).forEach(b => b.setAttribute("aria-pressed", b.classList.contains("activo") || b.classList.contains("chip--on")));
   }
   function cerrarHoja() { const d = $("#hoja"); if (d.open) d.close(); }
   /* Al cerrar: si quedó algo nuevo sin nombre, se quita */
@@ -1539,7 +1555,7 @@
         while (data.menu.some(s => s.id === id) || document.getElementById(id)) id += "-2";
         data.menu.push({ id, menu: nombre.trim(), antetitulo: "", titulo: nombre.trim(), grupos: [{ platos: [] }] });
         marcarCambio(); renderVista();
-        document.getElementById(`cat-${data.menu.length - 1}`)?.scrollIntoView({ behavior: "smooth" });
+        document.getElementById(`cat-${data.menu.length - 1}`)?.scrollIntoView({ behavior: SUAVE });
         aviso("Categoría creada. Ahora agrégale platos.");
         return;
       }
@@ -1635,14 +1651,14 @@
         const clave = leerClaves(f);
         const { acc, sha: s } = await leerAccesos();
         if (acc.usuarios.some(x => x.usuario === usuario)) throw new Error("Ya existe una persona con ese usuario.");
-        try { await descifrar(await llaveMaestra(master), acc.token); }
-        catch { throw new Error("La llave del panel cambió. Cierra sesión y vuelve a entrar para dar accesos."); }
+        await llaveVigente(acc, master);
         acc.usuarios.push(await entradaUsuario(usuario, nombre, clave, master));
         await guardarAccesos(acc, s, `Panel: dar acceso a ${usuario}`);
         cacheAccesos = acc; aviso(`Listo. ${nombre} ya puede entrar con el usuario “${usuario}”.`, "ok", 6000);
       } else if (f.dataset.form === "miClave") {
         const clave = leerClaves(f);
         const { acc, sha: s } = await leerAccesos();
+        await llaveVigente(acc, master);
         const k = acc.usuarios.findIndex(x => x.usuario === sesion.usuario);
         if (k < 0) throw new Error("Tu usuario ya no existe.");
         acc.usuarios[k] = await entradaUsuario(sesion.usuario, acc.usuarios[k].nombre, clave, master);
@@ -1654,6 +1670,13 @@
         const { acc, sha: s } = await leerAccesos(token);
         if (f.elements.rotar.checked) {
           // Llave nueva: la anterior (o un accesos.json viejo del historial) deja de servir.
+          if (!local) {
+            if (token === sesion.token) throw new Error("Pega una clave NUEVA de GitHub, no la misma que ya está guardada.");
+            let viejaViva = false;
+            try { await gh("", {}, sesion.token); viejaViva = true; }
+            catch (e) { if (e.status !== 401 && e.status !== 403 && e.status !== 404) throw e; }
+            if (viejaViva) throw new Error("La clave vieja de GitHub todavía funciona. Bórrala primero en GitHub (Settings → Developer settings → Personal access tokens) y vuelve a intentar.");
+          }
           const yo = acc.usuarios.find(x => x.usuario === sesion.usuario);
           if (!yo) throw new Error("Tu usuario ya no existe.");
           try { await descifrar(await derivar(f.elements.miclave.value, deB64(yo.sal), yo.iter || ITERACIONES), yo.llave); }
@@ -1667,6 +1690,7 @@
           cacheAccesos = acc; renderVista();
           aviso(otros.length ? `Listo. Llave cambiada. Vuelve a dar acceso a: ${otros.join(", ")}.` : "Listo. Clave y llave del panel cambiadas.", "ok", 10000);
         } else {
+          await llaveVigente(acc, master);
           acc.token = await cifrar(await llaveMaestra(master), enc.encode(token));
           await guardarAccesos(acc, s, "Panel: nueva clave de GitHub", token);
           sesion.token = token; actualizarSesionGuardada();
@@ -1817,7 +1841,7 @@
         return; }
       const cat = t.closest("[data-ir-cat]"); if (cat) {
         const el = document.getElementById("cat-" + cat.dataset.irCat);
-        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - (innerWidth >= 900 ? 120 : 70), behavior: "smooth" });
+        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - (innerWidth >= 900 ? 120 : 70), behavior: SUAVE });
         return;
       }
       const act = t.closest("[data-act]"); if (act) { e.preventDefault(); accion(act); return; }
@@ -1842,7 +1866,7 @@
       window.open("../?vista=borrador", "_blank");
     });
     $("#btnDescartar").addEventListener("click", async () => {
-      if (!confirm("¿Deshacer todos los cambios que no has publicado?")) return;
+      if (!confirm("¿Descartar todos los cambios que no has publicado?")) return;
       try { await cargarDatos(); aviso("Cambios deshechos."); } catch (e) { aviso(e.message, "error"); }
     });
   }
@@ -2058,7 +2082,7 @@
       const textoRemoto = dec.decode(deB64(f.content));
       const junto = fusionar(JSON.parse(original), limpio, JSON.parse(textoRemoto));
       if (!junto) {
-        alert("Otra persona cambió lo mismo que tú mientras editabas.\n\nToca “Deshacer” para traer la versión más nueva y vuelve a hacer tus cambios.");
+        alert("Otra persona cambió lo mismo que tú mientras editabas.\n\nToca “Descartar cambios” para traer la versión más nueva y vuelve a hacer tus cambios.");
         return;
       }
       const errores = revisar(junto);
@@ -2202,10 +2226,12 @@
       sesion = s;
       /* Si a esta persona le quitaron el acceso, su sesión guardada deja de servir */
       leerAccesosPublico().then(acc => {
-        if (acc?.usuarios && !acc.usuarios.some(u => u.usuario === s.usuario)) {
+        const fuera = () => {
           borrarSesion(); sesion = null; data = null; marcarCambio(false); mostrar("entrar");
-          $("#errorEntrar").textContent = "Ya no tienes acceso a este panel."; $("#errorEntrar").hidden = false;
-        }
+          $("#errorEntrar").textContent = "Tu acceso cambió. Entra de nuevo con tu usuario y contraseña."; $("#errorEntrar").hidden = false;
+        };
+        if (acc?.usuarios && !acc.usuarios.some(u => u.usuario === s.usuario)) return fuera();
+        if (acc?.token) return llaveVigente(acc, deB64(s.master)).catch(fuera);
       }).catch(() => { /* sin internet: se revisa la próxima vez */ });
       cargarDatos().catch(e => {
         borrarSesion(); sesion = null; mostrar("entrar");

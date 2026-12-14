@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="../assets/css/panel.css?v=23">
+  <link rel="stylesheet" href="../assets/css/panel.css?v=24">
   <link rel="stylesheet" href="../assets/css/avisos.css?v=3">
 </head>
 <body>
@@ -25,10 +25,10 @@
         <label class="campo"><span class="campo__label">Usuario</span>
           <input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required>
         </label>
-        <label class="campo"><span class="campo__label">Contraseña</span>
-          <span class="clave"><input name="clave" type="password" autocomplete="current-password" required>
+        <div class="campo"><label class="campo__label" for="claveEntrar">Contraseña</label>
+          <span class="clave"><input id="claveEntrar" name="clave" type="password" autocomplete="current-password" required>
           <button type="button" class="clave__ver" data-ver-clave aria-label="Mostrar contraseña">Ver</button></span>
-        </label>
+        </div>
         <label class="check"><input type="checkbox" name="recordar" checked><span>No cerrar sesión en este dispositivo</span></label>
         <button class="boton boton--primario boton--grande" type="submit">Entrar</button>
         <p class="error" id="errorEntrar" hidden></p>
@@ -102,7 +102,7 @@
     <div class="publicar" id="barraPublicar" hidden>
       <div class="publicar__texto"><strong>Tienes cambios sin publicar</strong><small>Nadie los ve hasta que los publiques.</small></div>
       <button class="boton boton--suave publicar__ver" type="button" id="btnVista" aria-label="Ver cómo queda" title="Ver cómo queda"><svg class="i"><use href="#i-ojo"/></svg><span>Ver</span></button>
-      <button class="boton boton--suave" type="button" id="btnDescartar">Deshacer</button>
+      <button class="boton boton--suave" type="button" id="btnDescartar">Descartar cambios</button>
       <button class="boton boton--primario" type="button" id="btnPublicar">Publicar</button>
     </div>
   </div>
@@ -134,6 +134,6 @@
   </svg>
 
   <script src="../assets/js/comun.js?v=14" defer></script>
-  <script src="../assets/js/panel.js?v=26" defer></script>
+  <script src="../assets/js/panel.js?v=27" defer></script>
 </body>
 </html>
