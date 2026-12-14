@@ -127,7 +127,16 @@
       "mensaje": "Hola Santa Sazón, quiero cotizar un evento 🎉\nTipo de evento: \nFecha: \nNúmero de personas: \nLugar (restaurante o externo):"
     }
   },
-  "anuncios": [],
+  "anuncios": [
+    {
+      "texto": "prueba",
+      "desde": "2026-12-14",
+      "hasta": "2026-12-14",
+      "titulo": "funciona",
+      "plato": "Costilla en Salsa BBQ de Bocadillo",
+      "emoji": "🏆"
+    }
+  ],
   "menu": [
     {
       "id": "especialidades",
