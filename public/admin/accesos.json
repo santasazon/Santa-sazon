@@ -14,6 +14,16 @@
         "iv": "Frj9hmGDC/BSPomb",
         "datos": "lw9ZHTTyyTjR0MRQqrNr0uaTSFAzvomzjCtbeoeXz0DoPx7R62Pms3m9RaM/mz0Z"
       }
+    },
+    {
+      "usuario": "admin",
+      "nombre": "Santa Sazon",
+      "sal": "3nc3cqZcBkD96HHFIp6CDA==",
+      "iter": 600000,
+      "llave": {
+        "iv": "43FZM78mjv1PumCB",
+        "datos": "9CCvtuCcfIMXIWmKsAKfrq8pqNQ/sElmqd55NvlDoe4+oCBKonPmbcVRp5weyELk"
+      }
     }
   ]
 }
