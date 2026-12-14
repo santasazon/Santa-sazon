@@ -521,7 +521,8 @@
         <div class="fila2">
           ${campo("Nombre", p + ".nombre", "texto", { ph: "Ej. Sede Abejorral", max: 40 })}
           ${campo("Dirección (enlace)", p + ".url", "texto", { ph: "https://… o /abejorral/" })}
-        </div>`, "este enlace")}
+        </div>
+        ${String(obtener(p + ".url") || "").trim() && !SS.urlEnlace(obtener(p + ".url")) ? `<p class="error">Esta dirección no sirve y el enlace no se va a mostrar. Escríbela completa, por ejemplo https://instagram.com/…</p>` : ""}`, "este enlace")}
       <p class="ayuda">Escribe una dirección completa que empiece por <b>https://</b> (Instagram, Google Maps, un formulario…) o una página de aquí que empiece por <b>/</b>, como <b>/abejorral/</b>. Si la dirección no es válida, el enlace no se muestra.</p>
     </div></section>`;
   }
@@ -2004,7 +2005,7 @@
     if (cats(a) !== cats(d)) cosas.push("categorías y orden");
     if (J(a.negocio) !== J(d.negocio)) cosas.push("datos del restaurante");
     if (J(a.hoteles) !== J(d.hoteles)) cosas.push("hoteles");
-    if (J(a.pagina) !== J(d.pagina)) cosas.push("orden de la página y enlaces de “Más”");
+    if (J(a.pagina || {}) !== J(d.pagina || {})) cosas.push("orden de la página y enlaces de “Más”");
     if (J(a.catalogos || {}) !== J(d.catalogos || {})) cosas.push("etiquetas e íconos");
     const promos = x => J((x.menu || []).flatMap(s => (s.grupos || []).flatMap(g => (g.platos || []).map(p => p.promo || null))));
     if (promos(a) !== promos(d)) cosas.unshift("promociones");

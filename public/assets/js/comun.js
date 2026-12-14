@@ -220,12 +220,22 @@ window.SS = (() => {
   /* Partes de la página que se pueden ordenar o esconder desde el panel (Restaurante → Orden de la página) */
   const BLOQUES = [["menu", "Menú (platos)"], ["bebidas", "Bebidas"], ["domicilios", "Domicilios"], ["eventos", "Eventos"],
     ["hoteles", "Hoteles aliados"], ["historia", "Nuestra historia"], ["contacto", "Sedes y horario"]];
+  /* Enlace extra de "Más": devuelve la dirección lista para usar, o "" si no sirve.
+     Acepta https://…, una página de aquí (/abejorral/) y arregla http:// o "www.algo.com" */
+  function urlEnlace(u) {
+    u = String(u || "").trim();
+    if (/^http:\/\//i.test(u)) u = "https://" + u.slice(7);
+    else if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(u)) u = "https://" + u;
+    if (/^https:\/\/[^\s"'<>]+$/i.test(u)) return u;
+    if (/^\/(?!\/)[\w\-\/.#?=&%]*$/.test(u)) return u;
+    return "";
+  }
   function ordenPagina(pagina) {
     const ids = BLOQUES.map(b => b[0]);
     const orden = (pagina?.orden || []).filter((id, i, a) => ids.includes(id) && a.indexOf(id) === i);
     return [...orden, ...ids.filter(id => !orden.includes(id))];
   }
 
-  return { BLOQUES, ordenPagina, ahora, hoy, fechaCorta, textoFin, avisoHTML, estadoPromo, precioPromo, selloPromo, textoPromo, pagaPor, textoDias, esFestivo, festivos, hora12, aMin, estadoSede, textoHorario, categoriaDisponible, agotadoEn, DIAS, DIAS_CORTOS,
+  return { BLOQUES, ordenPagina, urlEnlace, ahora, hoy, fechaCorta, textoFin, avisoHTML, estadoPromo, precioPromo, selloPromo, textoPromo, pagaPor, textoDias, esFestivo, festivos, hora12, aMin, estadoSede, textoHorario, categoriaDisponible, agotadoEn, DIAS, DIAS_CORTOS,
     ICONOS, ETIQUETAS, ESTILOS_AVISO, EMOJIS, iconosDe };
 })();

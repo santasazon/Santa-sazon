@@ -21,7 +21,8 @@
 
   const est = SS.estadoSede(s);
   if (est) { const e = $("#sedeEstado"); e.textContent = est.texto; e.classList.toggle("is-open", est.abierta); e.hidden = false; }
-  if (s.direccion) $("#sedeDireccion").textContent = `${s.direccion}, Abejorral, Antioquia`;
+  const municipio = s.municipio || String(s.nombre || "").split(/\s*[·-]\s*/)[0];
+  if (s.direccion) $("#sedeDireccion").textContent = `${s.direccion}, ${municipio}, Antioquia`;
   if (s.telefono) { const t = $("#sedeTelefono"); t.textContent = s.telefono; t.href = "tel:" + s.telefono.replace(/[^\d+]/g, ""); }
   if (s.whatsapp) $("#sedeWhatsapp").href = `https://wa.me/${String(s.whatsapp).replace(/\D/g, "")}?text=${encodeURIComponent(n.mensajePedido || "Hola Santa Sazón")}`;
   if (urlSegura(s.mapa)) $("#sedeMapa").href = s.mapa;
@@ -30,7 +31,7 @@
 
   /* Especialidades: la primera categoría del menú (sin los platos agotados todo el tiempo) */
   const cat = (d.menu || []).find(c => c.visible !== false);
-  const platos = (cat?.grupos || []).flatMap(g => g.platos || []).filter(p => p.disponible !== false).slice(0, 6);
+  const platos = (cat?.grupos || []).flatMap(g => g.platos || []).filter(p => p.visible !== false && p.disponible !== false && !SS.agotadoEn(p, id)).slice(0, 6);
   if (platos.length) $("#sedePlatos").innerHTML = platos.map(p => `<li><b>${esc(p.nombre)}</b>${p.descripcion ? `<span>${esc(p.descripcion)}</span>` : ""}${p.precio ? `<span><em>${pesos(p.precio)}</em></span>` : ""}</li>`).join("");
 
   /* Ficha para Google */
@@ -40,7 +41,7 @@
     name: `${n.nombre || "Santa Sazón"} · ${s.nombre}`, url: location.origin + location.pathname, menu: location.origin + "/",
     image: location.origin + "/assets/img/marca/compartir.jpg", servesCuisine: "Colombiana", priceRange: "$$", acceptsReservations: true,
     telephone: s.telefono || undefined,
-    address: { "@type": "PostalAddress", streetAddress: s.direccion, addressLocality: "Abejorral", addressRegion: "Antioquia", addressCountry: "CO" },
+    address: { "@type": "PostalAddress", streetAddress: s.direccion, addressLocality: municipio, addressRegion: "Antioquia", addressCountry: "CO" },
     openingHoursSpecification: (s.horas?.semana || []).map((h, i) => h?.abre && h?.cierra ? { "@type": "OpeningHoursSpecification", dayOfWeek: dias[i], opens: h.abre, closes: h.cierra } : null).filter(Boolean),
     sameAs: n.instagram ? [`https://www.instagram.com/${n.instagram}/`] : undefined
   };
@@ -49,11 +50,14 @@
   el.textContent = JSON.stringify(ld).replace(/</g, "\\u003c");
   document.head.appendChild(el);
 
-  /* Estadísticas: una visita por sesión */
+  /* Estadísticas: una visita por sesión, con el origen (como en el menú) */
   try {
     if (!sessionStorage.getItem("ss-visita")) {
       sessionStorage.setItem("ss-visita", "1");
-      navigator.sendBeacon?.("/api/evento", new Blob([JSON.stringify({ eventos: [{ e: "Visitó la página", s: s.nombre, d: "Página de la sede" }] })], { type: "text/plain" }));
+      const ref = (() => { try { return new URL(document.referrer).hostname; } catch { return ""; } })();
+      const origen = /instagram/.test(ref) ? "Instagram" : /facebook|fb\./.test(ref) ? "Facebook" : /google\./.test(ref) ? "Google"
+        : /whatsapp|wa\.me/.test(ref) ? "WhatsApp" : ref && ref !== location.hostname ? "Otra página" : "Directo";
+      navigator.sendBeacon?.("/api/evento", new Blob([JSON.stringify({ eventos: [{ e: "Visitó la página", s: s.nombre, d: origen }] })], { type: "text/plain" }));
     }
   } catch { /* */ }
 })();

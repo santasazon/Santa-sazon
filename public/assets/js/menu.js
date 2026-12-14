@@ -363,12 +363,12 @@
     const track = $("#catnav"), mas = $("#catnavMas");
     track.innerHTML = enlaces.map(([id, t]) => `<a href="#${esc(id)}" data-id="${esc(id)}" ${id === "promociones" && !document.getElementById(id) ? "hidden" : ""}>${esc(t)}</a>`).join("");
     /* Enlaces extra que se agregan en el panel: https://… o una página de aquí (/abejorral/) */
-    const extra = (PAGINA?.enlaces || []).filter(e => e?.nombre?.trim() && (urlSegura(e.url) || /^\/(?!\/)[\w\-\/.#?=&%]*$/.test(e.url || "")));
+    const extra = (PAGINA?.enlaces || []).map(e => ({ nombre: String(e?.nombre || "").trim(), url: SS.urlEnlace(e?.url) })).filter(e => e.nombre && e.url);
     mas.innerHTML = otros.map(([id, t]) => `<a href="#${esc(id)}" data-id="${esc(id)}">${esc(t)}</a>`).join("")
       + (extra.length && otros.length ? `<hr>` : "")
       + extra.map(e => /^https:/i.test(e.url)
-        ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.nombre.trim())}<span aria-hidden="true">↗</span></a>`
-        : `<a href="${esc(e.url)}">${esc(e.nombre.trim())}</a>`).join("");
+        ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.nombre)}<span aria-hidden="true">↗</span></a>`
+        : `<a href="${esc(e.url)}">${esc(e.nombre)}</a>`).join("");
     $(".catnav__mas").hidden = !otros.length && !extra.length;
 
     /* Marca la categoría visible. Solo desplaza la barra horizontalmente
@@ -434,7 +434,8 @@
     document.addEventListener("click", e => {
       const a = e.target.closest('a[href^="#"]');
       if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      const id = decodeURIComponent(a.getAttribute("href").slice(1)), el = id && document.getElementById(id);
+      let id; try { id = decodeURIComponent(a.getAttribute("href").slice(1)); } catch { return; }
+      const el = id && document.getElementById(id);
       if (!el) return;
       e.preventDefault();
       history.pushState(null, "", "#" + id);
