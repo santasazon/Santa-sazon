@@ -72,7 +72,8 @@
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") enviarEventos(); });
     try { if (sessionStorage.getItem("ss-visita")) return; sessionStorage.setItem("ss-visita", "1"); } catch { /* */ }
     const ref = (() => { try { return new URL(document.referrer).hostname; } catch { return ""; } })();
-    const origen = new URLSearchParams(location.search).get("sede") ? "QR o enlace de sede"
+    const qs = new URLSearchParams(location.search);
+    const origen = qs.has("app") ? "Menú instalado" : qs.get("sede") ? "QR o enlace de sede"
       : /instagram/.test(ref) ? "Instagram" : /facebook|fb\./.test(ref) ? "Facebook" : /google\./.test(ref) ? "Google"
       : /whatsapp|wa\.me/.test(ref) ? "WhatsApp" : ref && ref !== location.hostname ? "Otra página" : "Directo";
     medir("Visitó la página", { origen });
@@ -277,6 +278,7 @@
           <div class="sede-card__acciones">
             <a class="chip chip--solid" href="${waLink(s.whatsapp, NEGOCIO.mensajePedido)}" target="_blank" rel="noopener" ${dm("Escribió por WhatsApp", { a: s.nombre, desde: "Sedes" })}><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</a>
             ${urlSegura(s.mapa) ? `<a class="chip" href="${esc(s.mapa)}" target="_blank" rel="noopener" ${dm("Sede: cómo llegar", { a: s.nombre })}><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Cómo llegar</a>` : ""}
+            ${urlSegura(s.resenas) ? `<a class="chip chip--resena" href="${esc(s.resenas)}" target="_blank" rel="noopener" ${dm("Abrió reseñas", { a: s.nombre })}><span aria-hidden="true">★</span>Déjanos tu reseña</a>` : ""}
             ${SEDES_CON_PAGINA.includes(s.id) ? `<a class="chip" href="${esc(s.id)}/">Ver la sede</a>` : ""}
           </div>
         </div>
@@ -369,7 +371,8 @@
       + extra.map(e => /^https:/i.test(e.url)
         ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.nombre)}<span aria-hidden="true">↗</span></a>`
         : `<a href="${esc(e.url)}">${esc(e.nombre)}</a>`).join("");
-    $(".catnav__mas").hidden = !otros.length && !extra.length;
+    $(".catnav__mas").hidden = !otros.length && !extra.length && !avisoInstalar;
+    pintarInstalar();
 
     /* Marca la categoría visible. Solo desplaza la barra horizontalmente
        (nunca la página), para que el scroll no se trabe en el celular. */
@@ -417,6 +420,30 @@
     const track = $("#catnav"), marco = track.parentElement;
     marco.classList.toggle("hay-izq", track.scrollLeft > 4);
     marco.classList.toggle("hay-der", track.scrollLeft + track.clientWidth < track.scrollWidth - 4);
+  }
+  /* Instalar el menú en el celular (Chrome/Android). El botón sale al final de "Más" solo si se puede. */
+  let avisoInstalar = null;
+  function pintarInstalar() {
+    const lista = $("#catnavMas"); if (!lista) return;
+    $("#btnInstalar")?.remove();
+    if (!avisoInstalar) return;
+    lista.insertAdjacentHTML("beforeend", `<button type="button" class="catnav__instalar" id="btnInstalar"><span aria-hidden="true">📲</span> Instalar el menú en el celular</button>`);
+    $(".catnav__mas").hidden = false;
+  }
+  function initInstalar() {
+    if (BORRADOR || !("serviceWorker" in navigator)) return;
+    addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => { /* sin copia: igual funciona */ }));
+    addEventListener("beforeinstallprompt", e => { e.preventDefault(); avisoInstalar = e; pintarInstalar(); });
+    addEventListener("appinstalled", () => { avisoInstalar = null; pintarInstalar(); medir("Instaló el menú"); });
+    document.addEventListener("click", async e => {
+      if (!e.target.closest("#btnInstalar") || !avisoInstalar) return;
+      $("#catnavMas").hidden = true; $("#catnavMasBtn").setAttribute("aria-expanded", "false");
+      const aviso = avisoInstalar; avisoInstalar = null;
+      aviso.prompt();
+      const { outcome } = await aviso.userChoice.catch(() => ({}));
+      if (outcome !== "accepted") avisoInstalar = aviso;
+      pintarInstalar();
+    });
   }
   /* Botón "Más": abre y cierra la lista de secciones de la página */
   function initMasNav() {
@@ -989,7 +1016,7 @@
   renderHoteles();
   ordenarPagina();
   renderNav();
-  initBordesNav(); initMasNav(); initSaltos(); initAccesoPanel();
+  initBordesNav(); initMasNav(); initSaltos(); initAccesoPanel(); initInstalar();
   initBuscador();
   initDialogs();
   initDetalle();

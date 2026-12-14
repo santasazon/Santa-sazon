@@ -23,14 +23,18 @@ const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS intentos (clave TEXT PRIMARY KEY, fallos INTEGER NOT NULL, hasta INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS eventos (dia TEXT NOT NULL, evento TEXT NOT NULL, sede TEXT NOT NULL, detalle TEXT NOT NULL,
-     n INTEGER NOT NULL, valor INTEGER NOT NULL, PRIMARY KEY (dia, evento, sede, detalle))`
+     n INTEGER NOT NULL, valor INTEGER NOT NULL, PRIMARY KEY (dia, evento, sede, detalle))`,
+  `CREATE TABLE IF NOT EXISTS limites (clave TEXT PRIMARY KEY, n INTEGER NOT NULL, hasta INTEGER NOT NULL)`
 ];
 
 /* Estadísticas: solo se guardan conteos por día (sin datos de quién visitó) */
 const EVENTOS = new Set(["Visitó la página", "Escribió por WhatsApp", "Cotizó un evento", "Sede: cómo llegar", "Abrió Instagram",
   "Hotel: vio fotos", "Hotel: escribió por WhatsApp", "Hotel: cómo llegar", "Hotel: abrió su página", "Vio un plato", "Vio una bebida",
-  "Agregó al pedido", "Envió un pedido", "Buscó", "Tocó un aviso", "Escogió sede"]);
+  "Agregó al pedido", "Envió un pedido", "Buscó", "Tocó un aviso", "Escogió sede", "Abrió reseñas", "Instaló el menú"]);
 const MAX_EVENTOS = 25;
+/* Tope por conexión y por hora, para que nadie infle los números a propósito.
+   Es alto porque muchos celulares comparten la misma conexión (datos móviles, wifi del restaurante). */
+const TOPE_HORA = { visitas: 60, eventos: 600 };
 const diaColombia = (ms = Date.now()) => new Date(ms - 5 * HORA * 1000).toISOString().slice(0, 10);
 const corto = (v, n = 60) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 
@@ -184,9 +188,24 @@ async function atender(req, env) {
 
   if (ruta === "/api/evento" && req.method === "POST") {
     const b = await req.json().catch(() => null);
-    const lista = Array.isArray(b?.eventos) ? b.eventos.slice(0, MAX_EVENTOS) : [];
+    let lista = (Array.isArray(b?.eventos) ? b.eventos.slice(0, MAX_EVENTOS) : []).filter(x => EVENTOS.has(x?.e));
+    if (!lista.length) return new Response(null, { status: 204 });
+    /* La conexión se guarda como una huella (no la dirección IP) y se borra a la hora */
+    const llave = await crypto.subtle.importKey("raw", await pimienta(db), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const huella = aB64(new Uint8Array(await crypto.subtle.sign("HMAC", llave, enc.encode("ev:" + ip))).slice(0, 12));
+    const t = ahora();
+    const contar = (tipo, cuantos) => db.prepare(
+      `INSERT INTO limites (clave, n, hasta) VALUES (?, ?, ?)
+       ON CONFLICT(clave) DO UPDATE SET n = CASE WHEN hasta < ? THEN excluded.n ELSE n + excluded.n END,
+                                        hasta = CASE WHEN hasta < ? THEN excluded.hasta ELSE hasta END
+       RETURNING n`).bind(`${tipo}:${huella}`, cuantos, t + HORA, t, t);
+    const visitas = lista.filter(x => x.e === "Visitó la página").length;
+    const [rv, re] = await db.batch([contar("v", visitas), contar("e", lista.length)]);
+    if ((re.results[0]?.n || 0) > TOPE_HORA.eventos) lista = [];
+    else if ((rv.results[0]?.n || 0) > TOPE_HORA.visitas) lista = lista.filter(x => x.e !== "Visitó la página");
+    if (Math.random() < 0.02) await db.prepare("DELETE FROM limites WHERE hasta < ?").bind(t).run();
     const dia = diaColombia();
-    const filas = lista.filter(x => EVENTOS.has(x?.e)).map(x => db.prepare(
+    const filas = lista.map(x => db.prepare(
       `INSERT INTO eventos (dia, evento, sede, detalle, n, valor) VALUES (?, ?, ?, ?, 1, ?)
        ON CONFLICT(dia, evento, sede, detalle) DO UPDATE SET n = n + 1, valor = valor + excluded.valor`)
       .bind(dia, x.e, corto(x.s, 40), x.e === "Buscó" ? corto(x.d, 40).toLowerCase() : corto(x.d),

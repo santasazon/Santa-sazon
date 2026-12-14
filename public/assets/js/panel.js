@@ -557,7 +557,8 @@
           </div>
           ${campo("Dirección", p + ".direccion")}
           ${campo("Número de WhatsApp", p + ".whatsapp", "texto", { tel: true, ph: "573001234567", ayuda: "Con 57 adelante y sin espacios. Aquí llegan los pedidos de esta sede." })}
-          ${campo("Enlace de Google Maps", p + ".mapa", "texto", { ph: "https://maps.app.goo.gl/…", ayuda: "En Google Maps busca la sede, toca “Compartir” y copia el enlace." })}`, "esta sede")}
+          ${campo("Enlace de Google Maps", p + ".mapa", "texto", { ph: "https://maps.app.goo.gl/…", ayuda: "En Google Maps busca la sede, toca “Compartir” y copia el enlace." })}
+          ${campo("Enlace para dejar reseña en Google", p + ".resenas", "texto", { ph: "https://g.page/r/…/review", ayuda: "En tu Perfil de Empresa de Google toca “Pedir reseñas” y copia el enlace. Si lo dejas vacío, el botón no sale." })}`, "esta sede")}
       </div></section>
 
       <section class="tarjeta"><div class="tarjeta__cabeza"><h2>Horarios<small>Con esto la página dice si cada sede está abierta o cerrada</small></h2></div><div class="tarjeta__cuerpo">
@@ -703,8 +704,8 @@
     }
     const sedesN = [...new Set(est.porSede.filter(r => r.sede !== "Sin escoger").map(r => r.sede))];
     const tablaSedes = sedesN.length ? `<section class="tarjeta"><div class="tarjeta__cabeza"><h2>Por sede</h2></div><div class="tarjeta__cuerpo tabla-scroll">
-      <table class="tabla"><thead><tr><th>Sede</th><th>Pedidos</th><th>Valor</th><th>WhatsApp</th><th>Cómo llegar</th></tr></thead><tbody>
-      ${sedesN.map(x => `<tr><th>${esc(x)}</th><td>${cifra(suma("Envió un pedido", "n", x))}</td><td>${pesos(suma("Envió un pedido", "valor", x))}</td><td>${cifra(suma("Escribió por WhatsApp", "n", x))}</td><td>${cifra(suma("Sede: cómo llegar", "n", x))}</td></tr>`).join("")}
+      <table class="tabla"><thead><tr><th>Sede</th><th>Pedidos</th><th>Valor</th><th>WhatsApp</th><th>Cómo llegar</th><th>Reseñas</th></tr></thead><tbody>
+      ${sedesN.map(x => `<tr><th>${esc(x)}</th><td>${cifra(suma("Envió un pedido", "n", x))}</td><td>${pesos(suma("Envió un pedido", "valor", x))}</td><td>${cifra(suma("Escribió por WhatsApp", "n", x))}</td><td>${cifra(suma("Sede: cómo llegar", "n", x))}</td><td>${cifra(suma("Abrió reseñas", "n", x))}</td></tr>`).join("")}
       </tbody></table></div></section>` : "";
     const nada = !est.porSede.length;
     return cabeza + `
@@ -717,6 +718,7 @@
       ${ranking("Cómo llegan a la página", det("Visitó la página"), "visitas")}
       ${ranking("Avisos más tocados", det("Tocó un aviso"), "veces")}
       ${ranking("Hoteles (fotos, WhatsApp, cómo llegar y página)", juntar(["Hotel: vio fotos", "Hotel: escribió por WhatsApp", "Hotel: cómo llegar", "Hotel: abrió su página"]), "clics")}
+      ${suma("Instaló el menú") ? `<p class="ayuda">📲 ${cifra(suma("Instaló el menú"))} ${suma("Instaló el menú") === 1 ? "persona instaló" : "personas instalaron"} el menú en su celular.</p>` : ""}
       <p class="ayuda">Las visitas también se ven en Cloudflare → Web Analytics.</p>`;
   }
 

@@ -7,6 +7,7 @@
   const pesos = n => "$" + Number(n || 0).toLocaleString("es-CO");
   const urlSegura = u => /^https:\/\//i.test(u || "") ? u : "";
   const id = document.body.dataset.sede;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* */ });
 
   let d;
   try { d = await (await fetch(`../data/menu.json?t=${Date.now()}`, { cache: "no-store" })).json(); }
@@ -26,6 +27,7 @@
   if (s.telefono) { const t = $("#sedeTelefono"); t.textContent = s.telefono; t.href = "tel:" + s.telefono.replace(/[^\d+]/g, ""); }
   if (s.whatsapp) $("#sedeWhatsapp").href = `https://wa.me/${String(s.whatsapp).replace(/\D/g, "")}?text=${encodeURIComponent(n.mensajePedido || "Hola Santa Sazón")}`;
   if (urlSegura(s.mapa)) $("#sedeMapa").href = s.mapa;
+  if (urlSegura(s.resenas)) { const r = $("#sedeResena"); r.href = s.resenas; r.hidden = false; }
   const horas = SS.textoHorario(s);
   if (horas.length) $("#sedeHorario").innerHTML = horas.map(h => `<li><span>${esc(h.dias)}</span><strong>${esc(h.horas)}</strong></li>`).join("");
 
