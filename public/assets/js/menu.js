@@ -752,13 +752,10 @@
     $("#carritoSedes").innerHTML = NEGOCIO.sedes.map((s, i) =>
       `<label class="opt"><input type="radio" name="sede" value="${i}" ${(SEDE ? s.id === SEDE : i === 0) ? "checked" : ""} required><span>${esc(s.nombre)}</span></label>`).join("");
 
-    const CLAVE_DATOS = "santasazon-cliente-v1";
+    /* Nombre y dirección ya no se guardan en el aparato: en una tablet o computador del
+       restaurante los vería el siguiente cliente. Se borra lo que quedó de antes. */
+    try { localStorage.removeItem("santasazon-cliente-v1"); } catch { /* */ }
     const form = $("#carritoForm");
-    try {
-      const d = JSON.parse(localStorage.getItem(CLAVE_DATOS) || "{}");
-      ["nombre", "direccion"].forEach(k => { if (d[k]) form.elements[k].value = d[k]; });
-      if (!SEDE && d.sede != null && form.elements.sede[d.sede]) form.elements.sede[d.sede].checked = true;
-    } catch { /* sin datos */ }
 
     const actualizarEntrega = () => {
       const domicilio = form.elements.entrega.value === "domicilio";
@@ -793,7 +790,6 @@
       const f = form.elements;
       const sede = NEGOCIO.sedes[Number(f.sede.value)];
       const domicilio = f.entrega.value === "domicilio";
-      try { localStorage.setItem(CLAVE_DATOS, JSON.stringify({ nombre: f.nombre.value.trim(), direccion: f.direccion.value.trim(), sede: Number(f.sede.value) })); } catch { /* */ }
 
       const lineas = carrito.map(it =>
         `• ${it.cant} × ${it.nombre}${it.opciones.length ? ` (${it.opciones.join(", ")})` : ""}${promoTexto(it)} — ${pesos(totalLinea(it))}`);
@@ -816,8 +812,47 @@
         total: totalCarrito(), productos: unidades(),
         platos: carrito.map(it => `${it.cant} ${it.nombre}`).join(", ").slice(0, 400)
       });
-      window.open(waLink(sede.whatsapp, texto), "_blank", "noopener");
+      const url = waLink(sede.whatsapp, texto);
+      window.open(url, "_blank", "noopener");
+      /* Enviado: se vacía el pedido y los datos, y queda a mano "Abrir WhatsApp otra vez" */
+      carrito = []; guardarCarrito(); pintarCarrito();
+      limpiarDatos();
+      $("#carritoReabrir").href = url;
+      $("#carritoLista").hidden = true; $("#carritoEnviado").hidden = false;
     });
+
+    const limpiarDatos = () => { ["nombre", "direccion", "nota"].forEach(k => { form.elements[k].value = ""; }); };
+    const terminarEnvio = () => { $("#carritoEnviado").hidden = true; $("#carritoLista").hidden = false; };
+    $("#carrito").addEventListener("close", terminarEnvio);
+    $("#carritoNuevo").addEventListener("click", () => { $("#carrito").close(); scrollTo({ top: 0, behavior: SUAVE }); });
+
+    /* Sin uso por 3 minutos (con algo en el pedido o en los datos): se avisa y, si nadie
+       responde en 20 segundos, se borra todo para el siguiente cliente. El tiempo con la
+       página escondida (por ejemplo, mientras está en WhatsApp) no cuenta. */
+    const INACTIVO_MS = 3 * 60 * 1000, AVISO_SEG = 20;
+    let ultimo = Date.now(), cuenta = 0, tCuenta = null;
+    const hayAlgo = () => carrito.length > 0 || !$("#carritoEnviado").hidden || ["nombre", "direccion", "nota"].some(k => form.elements[k].value.trim());
+    /* El aviso va "encima de todo" (popover), también encima de una ventana abierta como "Mi pedido" */
+    const verAviso = si => { const el = $("#inactivo"); try { si ? el.showPopover() : el.hidePopover(); } catch { el.classList.toggle("is-visible", si); } };
+    const ocultarAviso = () => { clearInterval(tCuenta); tCuenta = null; verAviso(false); };
+    const actividad = () => { ultimo = Date.now(); if (tCuenta) ocultarAviso(); };
+    ["pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach(t => addEventListener(t, actividad, { passive: true, capture: true }));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) actividad(); });
+    const reiniciar = () => {
+      ocultarAviso();
+      carrito = []; guardarCarrito(); pintarCarrito();
+      form.reset(); limpiarDatos(); actualizarEntrega(); terminarEnvio();
+      $$("dialog[open]").forEach(d => d.close());
+      scrollTo({ top: 0, behavior: "instant" });
+      aviso("El pedido se borró por inactividad");
+    };
+    if (!BORRADOR) setInterval(() => {
+      if (document.hidden || tCuenta) return;
+      if (!hayAlgo()) { ultimo = Date.now(); return; }
+      if (Date.now() - ultimo < INACTIVO_MS) return;
+      cuenta = AVISO_SEG; $("#inactivoSeg").textContent = cuenta; verAviso(true);
+      tCuenta = setInterval(() => { if (--cuenta <= 0) reiniciar(); else $("#inactivoSeg").textContent = cuenta; }, 1000);
+    }, 5000);
 
     pintarCarrito();
   }

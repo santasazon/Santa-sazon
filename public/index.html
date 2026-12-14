@@ -27,7 +27,7 @@
   <link rel="icon" type="image/png" href="assets/img/marca/logo.png">
   <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/fuentes.css?v=1">
-  <link rel="stylesheet" href="assets/css/menu.css?v=22">
+  <link rel="stylesheet" href="assets/css/menu.css?v=23">
   <link rel="stylesheet" href="assets/css/avisos.css?v=3">
 </head>
 <body>
@@ -284,11 +284,22 @@
         </button>
         <button class="link-btn" type="button" id="carritoVaciar">Vaciar pedido</button>
       </form>
+      <div class="cart-sent" id="carritoEnviado" hidden>
+        <p class="cart-sent__ok"><span aria-hidden="true">✅</span> ¡Listo! Tu pedido se abrió en WhatsApp.</p>
+        <p class="cart-hint">Toca <b>Enviar</b> en WhatsApp para que nos llegue. Si no se abrió, usa el botón de abajo.</p>
+        <a class="btn btn--whatsapp btn--block" id="carritoReabrir" href="#" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Abrir WhatsApp otra vez</a>
+        <button class="btn btn--gold btn--block" type="button" id="carritoNuevo">Hacer otro pedido</button>
+      </div>
     </div>
     <button class="sheet__close" type="button" data-cerrar aria-label="Cerrar">×</button>
   </dialog>
 
   <div class="toast" id="aviso" role="status" aria-live="polite"></div>
+  <div class="inactivo" id="inactivo" popover="manual" role="alertdialog" aria-live="assertive" aria-labelledby="inactivoTexto">
+    <p id="inactivoTexto">¿Sigues ahí? Tu pedido se va a borrar en <b id="inactivoSeg">20</b> segundos.</p>
+    <button class="btn btn--gold" type="button" id="inactivoSigo">Sigo aquí</button>
+  </div>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></symbol>
@@ -302,6 +313,6 @@
   </svg>
 
   <script src="assets/js/comun.js?v=16" defer></script>
-  <script src="assets/js/menu.js?v=27" defer></script>
+  <script src="assets/js/menu.js?v=28" defer></script>
 </body>
 </html>

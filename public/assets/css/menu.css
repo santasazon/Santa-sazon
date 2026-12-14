@@ -704,3 +704,13 @@ body.has-cart .footer { padding-bottom: 170px; }
 .chip[hidden] { display: none; }
 .catnav__instalar { display: block; width: 100%; margin-top: 6px; padding: 11px 14px; border: 1px dashed rgba(235, 208, 143, .5); border-radius: 10px; background: transparent; color: var(--oro-300); font: inherit; font-size: .95rem; font-weight: 600; text-align: left; cursor: pointer; }
 @media (hover: hover) { .catnav__instalar:hover { background: rgba(235, 208, 143, .1); } }
+
+/* Pedido enviado y aviso de inactividad */
+.cart-sent { display: grid; gap: 12px; padding: 8px 0 4px; text-align: center; }
+.cart-sent[hidden] { display: none; }
+.cart-sent__ok { font-family: var(--serif); font-size: 1.5rem; font-weight: 700; color: var(--vino-700); }
+.inactivo { margin: 0; inset: auto; position: fixed; z-index: 2147483000; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(460px, calc(100% - 24px)); gap: 12px; justify-items: center; padding: 18px 20px; border-radius: var(--r-lg); background: var(--vino-900); color: var(--crema-50); text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, .5); border: 1px solid rgba(235, 208, 143, .35); }
+.inactivo { display: none; }
+.inactivo.is-visible { display: grid; }
+.inactivo:popover-open { display: grid; }
+.inactivo b { color: var(--oro-300); font-size: 1.15em; }
