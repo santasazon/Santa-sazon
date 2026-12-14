@@ -1,7 +1,7 @@
 /* =====================================================================
    SANTA SAZÓN · PANEL DE ADMINISTRACIÓN
-   La clave de GitHub se guarda cifrada en public/admin/accesos.json con
-   una llave maestra que cada usuario abre con su contraseña.
+   Entra y guarda a través del servidor (/api, api/worker.js). La clave de
+   GitHub vive solo en Cloudflare; la contraseña nunca sale del navegador.
    ===================================================================== */
 (() => {
   "use strict";
@@ -18,13 +18,11 @@
   const aB64 = u8 => { let b = ""; for (let i = 0; i < u8.length; i += 0x8000) b += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(b); };
   const deB64 = s => Uint8Array.from(atob(String(s).replace(/\s/g, "")), c => c.charCodeAt(0));
 
-  const REPO = { owner: "santasazon", repo: "Santa-sazon", branch: "main" };
+  const REPO = { branch: "main" };
   const RUTA_JSON = "public/data/menu.json";
-  const RUTA_ACCESOS = "public/admin/accesos.json";
   const RUTA_IMG = "public/assets/img/";
   const RUTA_JSON_ANTES = "data/menu.json"; // ruta antes de la reorganización (historial)
   const leerVersion = sha => gh(`${rutaApi(RUTA_JSON)}?ref=${sha}`).catch(e => { if (e.status !== 404) throw e; return gh(`${rutaApi(RUTA_JSON_ANTES)}?ref=${sha}`); });
-  const CLAVE_SESION = "santasazon-panel-v2";
   const SUAVE = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   const ES_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const ITERACIONES = 600000;
@@ -34,9 +32,9 @@
   const CLAVE_BORRADOR = "santasazon-borrador";
   const SS = window.SS;
 
-  let sesion = null;      // { usuario, nombre, token, master }
-  let local = false;      // modo de prueba, sin GitHub
-  let accesosLocal = null;
+  let sesion = null;      // { usuario, nombre }
+  let local = false;      // modo de prueba, sin servidor
+  let personasLocal = [];
   let data = null, sha = null, sucio = false;
   let vista = "platos";
   let hoja = null;        // { tipo, path }
@@ -56,98 +54,56 @@
     if (tipo !== "error") avisoT = setTimeout(() => el.classList.remove("visible"), ms);
   }
 
-  /* ---------------- Cifrado ---------------- */
-  async function derivar(clave, sal, iter) {
-    const base = await crypto.subtle.importKey("raw", enc.encode(clave), "PBKDF2", false, ["deriveKey"]);
-    return crypto.subtle.deriveKey({ name: "PBKDF2", salt: sal, iterations: iter, hash: "SHA-256" }, base,
-      { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  /* ---------------- Contraseñas ----------------
+     El navegador hace el trabajo lento (PBKDF2) y el servidor solo compara el resultado. */
+  async function prueba(clave, salB64, iter) {
+    const base = await crypto.subtle.importKey("raw", enc.encode(clave), "PBKDF2", false, ["deriveBits"]);
+    return aB64(new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: deB64(salB64), iterations: iter, hash: "SHA-256" }, base, 256)));
   }
-  async function cifrar(llave, bytes) {
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, llave, bytes));
-    return { iv: aB64(iv), datos: aB64(c) };
-  }
-  async function descifrar(llave, { iv, datos }) {
-    return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64(iv) }, llave, deB64(datos)));
-  }
-  const llaveMaestra = raw => crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
-  async function entradaUsuario(usuario, nombre, clave, masterRaw) {
-    const sal = crypto.getRandomValues(new Uint8Array(16));
-    return { usuario, nombre, sal: aB64(sal), iter: ITERACIONES, llave: await cifrar(await derivar(clave, sal, ITERACIONES), masterRaw) };
+  async function claveNueva(clave) {
+    const sal = aB64(crypto.getRandomValues(new Uint8Array(16)));
+    return { sal, iter: ITERACIONES, prueba: await prueba(clave, sal, ITERACIONES) };
   }
   const usuarioValido = u => /^[a-z0-9._-]{3,20}$/.test(u);
-  async function llaveVigente(acc, masterRaw) {
-    if (!acc?.token) throw new Error("El panel no está configurado todavía.");
-    try { await descifrar(await llaveMaestra(masterRaw), acc.token); }
-    catch { throw new Error("La llave del panel cambió. Cierra sesión y vuelve a entrar."); }
-  }
 
-  /* ---------------- GitHub ---------------- */
-  async function gh(ruta, opts = {}, token = sesion?.token) {
+  /* ---------------- Servidor ---------------- */
+  async function api(ruta, opts = {}) {
     let r;
     try {
-      r = await fetch(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}${ruta}`, {
-        ...opts, cache: "no-store",
-        headers: {
-          Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
-          Authorization: `Bearer ${token}`, ...(opts.body ? { "Content-Type": "application/json" } : {})
-        }
+      r = await fetch(`/api${ruta}`, {
+        ...opts, cache: "no-store", credentials: "same-origin",
+        headers: { "X-Panel": "1", ...(opts.body ? { "Content-Type": "application/json" } : {}) }
       });
     } catch { const e = new Error("No hay conexión a internet. Intenta de nuevo."); e.status = 0; throw e; }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
-      const msg = {
-        401: "La clave de GitHub venció o no es válida.",
-        403: "La clave de GitHub no tiene permiso para guardar.",
-        404: "No se encontró la página en GitHub (o la clave no tiene acceso).",
+      const msg = j.error || {
+        404: "No se encontró el archivo.",
         409: "Otra persona publicó cambios mientras editabas.",
         422: "Otra persona publicó cambios mientras editabas."
-      }[r.status] || j.message || `Error ${r.status}`;
-      const e = new Error(msg); e.status = r.status; throw e;
+      }[r.status] || `Error ${r.status}`;
+      const e = new Error(msg); e.status = r.status;
+      if (r.status === 401 && sesion && !ruta.startsWith("/mi-clave")) setTimeout(sesionTerminada);
+      throw e;
     }
     return j;
   }
+  const enviar = (ruta, datos, method = "POST") => api(ruta, { method, body: JSON.stringify(datos) });
+  const gh = (ruta, opts = {}) => api(`/gh${ruta}`, opts);
   const rutaApi = p => "/contents/" + p.split("/").map(encodeURIComponent).join("/");
-  const leerArchivo = (p, token) => gh(`${rutaApi(p)}?ref=${REPO.branch}`, {}, token);
-  const escribirArchivo = (p, b64, mensaje, shaAnt, token) => gh(rutaApi(p), {
-    method: "PUT", body: JSON.stringify({ message: mensaje, content: b64, branch: REPO.branch, ...(shaAnt ? { sha: shaAnt } : {}) })
-  }, token);
-  async function puedeGuardar(token) {
-    const repo = await gh("", {}, token);
-    if (!repo.permissions?.push) { const e = new Error("Esa clave puede ver la página pero no guardar. Necesita “Contents: Read and write”."); e.status = 403; throw e; }
-  }
+  const leerArchivo = p => gh(`${rutaApi(p)}?ref=${REPO.branch}`);
+  const escribirArchivo = (p, b64, mensaje, shaAnt) => gh(rutaApi(p), {
+    method: "PUT", body: JSON.stringify({ message: mensaje, content: b64, ...(shaAnt ? { sha: shaAnt } : {}) })
+  });
 
-  /* ---------------- Accesos (usuarios) ---------------- */
-  async function leerAccesosPublico() {
-    /* Sin clave: primero GitHub (lo más nuevo), si falla, la copia publicada en la página */
-    try {
-      const r = await fetch(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${RUTA_ACCESOS}?ref=${REPO.branch}`, { cache: "no-store", headers: { Accept: "application/vnd.github+json" } });
-      if (r.status === 404) return null;
-      if (r.ok) { const j = await r.json(); return JSON.parse(dec.decode(deB64(j.content))); }
-    } catch { /* sigue */ }
-    const r = await fetch(`accesos.json?t=${Date.now()}`, { cache: "no-store" });
-    if (r.status === 404) return null;
-    if (!r.ok) throw new Error("No se pudo revisar el usuario. Revisa el internet.");
-    return r.json();
+  /* Quita lo que guardaba la versión anterior del panel (clave de GitHub en el navegador) */
+  function borrarRestosViejos() {
+    try { [localStorage, sessionStorage].forEach(st => ["santasazon-panel-v2", "santasazon-admin-v1"].forEach(k => st.removeItem(k))); } catch { /* */ }
   }
-  async function leerAccesos(token = sesion?.token) {
-    if (local) return { acc: structuredClone(accesosLocal), sha: null };
-    try { const f = await leerArchivo(RUTA_ACCESOS, token); return { acc: JSON.parse(dec.decode(deB64(f.content))), sha: f.sha }; }
-    catch (e) { if (e.status === 404) return { acc: null, sha: null }; throw e; }
-  }
-  async function guardarAccesos(acc, shaAnt, mensaje, token = sesion?.token) {
-    if (local) { accesosLocal = acc; return; }
-    await escribirArchivo(RUTA_ACCESOS, aB64(enc.encode(JSON.stringify(acc, null, 2) + "\n")), mensaje, shaAnt, token);
-  }
-
-  /* ---------------- Sesión ---------------- */
-  const leerSesion = () => { try { return JSON.parse(localStorage.getItem(CLAVE_SESION) || sessionStorage.getItem(CLAVE_SESION) || "null"); } catch { return null; } };
-  function guardarSesion(s, recordar) {
-    borrarSesion();
-    (recordar ? localStorage : sessionStorage).setItem(CLAVE_SESION, JSON.stringify(s));
-  }
-  function borrarSesion() {
-    [localStorage, sessionStorage].forEach(st => { st.removeItem(CLAVE_SESION); st.removeItem("santasazon-admin-v1"); });
+  function sesionTerminada() {
+    if (!sesion) return;
+    sesion = null; data = null; local = false; marcarCambio(false); cerrarHoja(); mostrar("entrar");
+    $("#errorEntrar").textContent = "Tu sesión terminó. Entra de nuevo con tu usuario y contraseña."; $("#errorEntrar").hidden = false;
   }
 
   /* ---------------- Rutas dentro de los datos ---------------- */
@@ -635,9 +591,9 @@
   }
 
   /* ---------- Cuenta ---------- */
-  let cacheAccesos = null;
+  let cachePersonas = null;
   function pantallaCuenta() {
-    const personas = cacheAccesos?.usuarios;
+    const personas = cachePersonas;
     return `
       <div class="titulo"><h1>Hola, ${esc(sesion.nombre || sesion.usuario)}</h1><p>Usuario: <b>${esc(sesion.usuario)}</b>${local ? " · modo de prueba" : ""}</p></div>
       <section class="tarjeta"><div class="tarjeta__cabeza"><h2>Personas con acceso<small>Pueden entrar a este panel y cambiar la página</small></h2></div>
@@ -653,14 +609,13 @@
       </div></section>
       <section class="tarjeta"><div class="tarjeta__cabeza"><h2>Seguridad</h2></div><div class="tarjeta__cuerpo">
         <button type="button" class="boton boton--suave" data-abrir="miClave">Cambiar mi contraseña</button>
-        <button type="button" class="boton boton--suave" data-abrir="claveGithub">Cambiar la clave de GitHub</button>
-        <p class="ayuda">La clave de GitHub es la que permite guardar. Si vence (normalmente cada año), crea una nueva y pégala aquí. Nadie tendrá que cambiar su contraseña.</p>
+        <p class="ayuda">Si alguien deja de trabajar con ustedes, quítale el acceso arriba: su sesión se cierra en ese mismo momento.</p>
       </div></section>
       <button type="button" class="boton boton--peligro boton--grande" data-act="salir">Cerrar sesión</button>`;
   }
   async function cargarPersonas() {
-    try { cacheAccesos = (await leerAccesos()).acc || { usuarios: [] }; }
-    catch (e) { aviso(e.message, "error"); cacheAccesos = { usuarios: [] }; }
+    try { cachePersonas = local ? personasLocal : await api("/personas"); }
+    catch (e) { aviso(e.message, "error"); cachePersonas = []; }
     if (vista === "cuenta") renderVista();
   }
 
@@ -1273,28 +1228,11 @@
   });
   const hojaMiClave = () => ({
     titulo: "Cambiar mi contraseña",
-    html: `<form class="bloque" data-form="miClave">${formClave("La anterior deja de funcionar.")}<button class="boton boton--primario boton--grande" type="submit">Cambiar contraseña</button></form>`
+    html: `<form class="bloque" data-form="miClave">
+      <label class="campo"><span class="campo__label">Contraseña actual</span><input name="actual" type="password" required autocomplete="current-password"></label>
+      ${formClave("La anterior deja de funcionar y se cierran tus sesiones en otros equipos.")}<button class="boton boton--primario boton--grande" type="submit">Cambiar contraseña</button></form>`
   });
-  const hojaClaveGithub = () => ({
-    titulo: "Cambiar la clave de GitHub",
-    html: `<form class="bloque" data-form="claveGithub">
-      <label class="campo"><span class="campo__label">Nueva clave de GitHub</span><input name="token" type="password" required autocomplete="off" placeholder="github_pat_…"></label>
-      <details class="instrucciones"><summary>¿Cómo consigo la clave?</summary><ol>
-        <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">este enlace</a> con la cuenta dueña de la página.</li>
-        <li>Nombre: Panel Santa Sazón · Vence en: 1 año.</li>
-        <li>Repository access: “Only select repositories” → Santa-sazon.</li>
-        <li>Permissions → Contents: “Read and write”.</li>
-        <li>Generate token, cópiala y pégala aquí.</li></ol></details>
-      <label class="marca"><input type="checkbox" name="rotar" ${hoja?.rotar ? "checked" : ""} data-rotar><span>Le quité el acceso a alguien: cambiar también la llave del panel</span></label>
-      <div class="rotar" ${hoja?.rotar ? "" : "hidden"}>
-        <p class="ayuda">Así esa persona no puede volver a entrar aunque recuerde su contraseña. <b>Las demás personas tendrán que recibir una contraseña nueva</b> (las vuelves a agregar en “Dar acceso”). Primero borra la clave vieja en GitHub (Settings → Developer settings → Personal access tokens).</p>
-        <label class="campo"><span class="campo__label">Tu contraseña actual</span><input name="miclave" type="password" autocomplete="current-password" ${hoja?.rotar ? "required" : ""}></label>
-      </div>
-      <button class="boton boton--primario boton--grande" type="submit">Guardar clave</button>
-    </form>`
-  });
-
-  const HOJAS = { anuncio: hojaAnuncio, precios: hojaPrecios, historial: hojaHistorial, plato: hojaPlato, lista: hojaLista, elegirLista: hojaElegirLista, categoria: hojaCategoria, grupoBebida: hojaGrupoBebida, bebida: hojaBebida, hotel: hojaHotel, personaNueva: hojaPersonaNueva, miClave: hojaMiClave, claveGithub: hojaClaveGithub };
+  const HOJAS = { anuncio: hojaAnuncio, precios: hojaPrecios, historial: hojaHistorial, plato: hojaPlato, lista: hojaLista, elegirLista: hojaElegirLista, categoria: hojaCategoria, grupoBebida: hojaGrupoBebida, bebida: hojaBebida, hotel: hojaHotel, personaNueva: hojaPersonaNueva, miClave: hojaMiClave };
 
   function abrirHoja(tipo, path, sub = false) {
     hoja = { tipo, path, atras: sub ? hoja : null };
@@ -1303,7 +1241,7 @@
     if (!dlg.open) dlg.showModal();
     document.body.classList.add("con-hoja");
     $("#hojaCuerpo").scrollTop = 0;
-    $("#hojaListo").textContent = ["personaNueva", "miClave", "claveGithub", "historial", "precios"].includes(tipo) ? "Cerrar" : "Listo";
+    $("#hojaListo").textContent = ["personaNueva", "miClave", "historial", "precios"].includes(tipo) ? "Cerrar" : "Listo";
     if (tipo === "historial") { historial = null; renderHoja(); }
   }
   function renderHoja() {
@@ -1610,19 +1548,17 @@
         const u = b.dataset.usuario;
         if (!confirm(`¿Quitarle el acceso a “${u}”? Ya no podrá entrar al panel.`)) return;
         try {
-          const { acc, sha: s } = await leerAccesos();
-          acc.usuarios = acc.usuarios.filter(x => x.usuario !== u);
-          await guardarAccesos(acc, s, `Panel: quitar acceso a ${u}`);
-          cacheAccesos = acc; renderVista();
-          if (!local && confirm(`Listo, “${u}” ya no aparece en el panel.\n\nPara cerrarle el acceso del todo (por si guardó la sesión o recuerda su contraseña), hay que cambiar la clave de GitHub y la llave del panel.\n\n¿Hacerlo ahora?`)) {
-            abrirHoja("claveGithub"); hoja.rotar = true; renderHoja();
-          } else aviso("Acceso quitado.", "ok");
+          if (local) personasLocal = personasLocal.filter(x => x.usuario !== u);
+          else await api(`/personas/${encodeURIComponent(u)}`, { method: "DELETE" });
+          cachePersonas = cachePersonas?.filter(x => x.usuario !== u) || null; renderVista();
+          aviso(`Listo. “${u}” ya no puede entrar y su sesión se cerró.`, "ok", 6000);
         } catch (e) { aviso(e.message, "error", 6000); }
         return;
       }
       case "salir": {
         if (sucio && !confirm("Tienes cambios sin publicar y se perderán. ¿Cerrar sesión?")) return;
-        borrarSesion(); sesion = null; data = null; local = false; marcarCambio(false);
+        if (!local) await api("/salir", { method: "POST" }).catch(() => { /* igual sale */ });
+        sesion = null; data = null; local = false; marcarCambio(false);
         mostrar("entrar");
         return;
       }
@@ -1643,69 +1579,29 @@
     const texto = btn.textContent;
     btn.disabled = true; btn.textContent = "Guardando…";
     try {
-      const master = deB64(sesion.master);
       if (f.dataset.form === "personaNueva") {
         const usuario = f.elements.usuario.value.trim().toLowerCase();
         const nombre = f.elements.nombre.value.trim();
         if (!usuarioValido(usuario)) throw new Error("El usuario debe tener de 3 a 20 letras o números, sin espacios ni tildes.");
         const clave = leerClaves(f);
-        const { acc, sha: s } = await leerAccesos();
-        if (acc.usuarios.some(x => x.usuario === usuario)) throw new Error("Ya existe una persona con ese usuario.");
-        await llaveVigente(acc, master);
-        acc.usuarios.push(await entradaUsuario(usuario, nombre, clave, master));
-        await guardarAccesos(acc, s, `Panel: dar acceso a ${usuario}`);
-        cacheAccesos = acc; aviso(`Listo. ${nombre} ya puede entrar con el usuario “${usuario}”.`, "ok", 6000);
+        if (local) {
+          if (personasLocal.some(x => x.usuario === usuario)) throw new Error("Ya existe una persona con ese usuario.");
+          personasLocal = [...personasLocal, { usuario, nombre }];
+        } else await enviar("/personas", { usuario, nombre, ...await claveNueva(clave) });
+        cachePersonas = null; cargarPersonas();
+        aviso(`Listo. ${nombre} ya puede entrar con el usuario “${usuario}”.`, "ok", 6000);
       } else if (f.dataset.form === "miClave") {
         const clave = leerClaves(f);
-        const { acc, sha: s } = await leerAccesos();
-        await llaveVigente(acc, master);
-        const k = acc.usuarios.findIndex(x => x.usuario === sesion.usuario);
-        if (k < 0) throw new Error("Tu usuario ya no existe.");
-        acc.usuarios[k] = await entradaUsuario(sesion.usuario, acc.usuarios[k].nombre, clave, master);
-        await guardarAccesos(acc, s, `Panel: cambio de contraseña de ${sesion.usuario}`);
-        cacheAccesos = acc; aviso("Contraseña cambiada.", "ok");
-      } else if (f.dataset.form === "claveGithub") {
-        const token = f.elements.token.value.trim();
-        if (!local) await puedeGuardar(token);
-        const { acc, sha: s } = await leerAccesos(token);
-        if (f.elements.rotar.checked) {
-          // Llave nueva: la anterior (o un accesos.json viejo del historial) deja de servir.
-          if (!local) {
-            if (token === sesion.token) throw new Error("Pega una clave NUEVA de GitHub, no la misma que ya está guardada.");
-            let viejaViva = false;
-            try { await gh("", {}, sesion.token); viejaViva = true; }
-            catch (e) { if (e.status !== 401 && e.status !== 403 && e.status !== 404) throw e; }
-            if (viejaViva) throw new Error("La clave vieja de GitHub todavía funciona. Bórrala primero en GitHub (Settings → Developer settings → Personal access tokens) y vuelve a intentar.");
-          }
-          const yo = acc.usuarios.find(x => x.usuario === sesion.usuario);
-          if (!yo) throw new Error("Tu usuario ya no existe.");
-          try { await descifrar(await derivar(f.elements.miclave.value, deB64(yo.sal), yo.iter || ITERACIONES), yo.llave); }
-          catch { throw new Error("Tu contraseña actual no es correcta."); }
-          const nueva = crypto.getRandomValues(new Uint8Array(32));
-          const otros = acc.usuarios.filter(x => x.usuario !== sesion.usuario).map(x => x.nombre || x.usuario);
-          acc.token = await cifrar(await llaveMaestra(nueva), enc.encode(token));
-          acc.usuarios = [await entradaUsuario(sesion.usuario, yo.nombre, f.elements.miclave.value, nueva)];
-          await guardarAccesos(acc, s, "Panel: nueva clave de GitHub y llave del panel", token);
-          sesion.token = token; sesion.master = aB64(nueva); actualizarSesionGuardada();
-          cacheAccesos = acc; renderVista();
-          aviso(otros.length ? `Listo. Llave cambiada. Vuelve a dar acceso a: ${otros.join(", ")}.` : "Listo. Clave y llave del panel cambiadas.", "ok", 10000);
-        } else {
-          await llaveVigente(acc, master);
-          acc.token = await cifrar(await llaveMaestra(master), enc.encode(token));
-          await guardarAccesos(acc, s, "Panel: nueva clave de GitHub", token);
-          sesion.token = token; actualizarSesionGuardada();
-          cacheAccesos = acc; aviso("Clave de GitHub actualizada.", "ok");
+        if (!local) {
+          const { sal, iter } = await api(`/sal?usuario=${encodeURIComponent(sesion.usuario)}`);
+          await enviar("/mi-clave", { actual: await prueba(f.elements.actual.value, sal, iter), ...await claveNueva(clave) });
         }
+        aviso("Contraseña cambiada.", "ok");
       }
       cerrarHoja();
     } catch (e) {
       aviso(e.message, "error", 6000);
     } finally { btn.disabled = false; btn.textContent = texto; }
-  }
-  function actualizarSesionGuardada() {
-    if (local) return;
-    const enLocal = !!localStorage.getItem(CLAVE_SESION);
-    guardarSesion(sesion, enLocal);
   }
 
   /* ---------- Eventos de la interfaz ---------- */
@@ -1746,12 +1642,6 @@
       z.addEventListener("change", e => {
         const el = e.target;
         if (el.matches("[data-subir]")) { subirFotos(el); return; }
-        if (el.matches("[data-rotar]")) {
-          if (hoja) hoja.rotar = el.checked;
-          const caja = $(".rotar", el.form); caja.hidden = !el.checked;
-          el.form.elements.miclave.required = el.checked; if (el.checked) el.form.elements.miclave.focus();
-          return;
-        }
         if (el.matches("[data-hay]")) {
           cambiarAgotado(obtener(el.dataset.hay), el.dataset.sede, !el.checked);
           marcarCambio(); return;
@@ -2150,38 +2040,20 @@
       const btn = $("button[type=submit]", f); btn.disabled = true; btn.textContent = "Entrando…";
       try {
         const usuario = f.elements.usuario.value.trim().toLowerCase();
-        const acc = await leerAccesosPublico();
-        if (!acc?.usuarios?.length) throw new Error("El panel todavía no está configurado. Toca “¿Es la primera vez?”.");
-        const u = acc.usuarios.find(x => x.usuario === usuario);
-        let master;
-        try {
-          if (!u) throw 0;
-          master = await descifrar(await derivar(f.elements.clave.value, deB64(u.sal), u.iter || ITERACIONES), u.llave);
-        } catch { throw new Error("Usuario o contraseña incorrectos."); }
-        let token;
-        try { token = dec.decode(await descifrar(await llaveMaestra(master), acc.token)); }
-        catch { throw new Error("Tu acceso ya no es válido. Pide a quien administra el panel que te dé acceso de nuevo."); }
+        const { sal, iter } = await api(`/sal?usuario=${encodeURIComponent(usuario)}`);
+        const yo = await enviar("/entrar", { usuario, prueba: await prueba(f.elements.clave.value, sal, iter), recordar: f.elements.recordar.checked });
         local = false;
-        sesion = { usuario, nombre: u.nombre, token, master: aB64(master) };
-        guardarSesion(sesion, f.elements.recordar.checked);
+        sesion = yo;
         f.reset();
-        try { await cargarDatos(); }
-        catch (e2) {
-          if (e2.status === 401 || e2.status === 403) {
-            mostrar("app"); vista = "cuenta"; data ||= { menu: [], bebidas: [], negocio: {}, hoteles: [] };
-            renderVista(); abrirHoja("claveGithub");
-            aviso("La clave de GitHub venció. Pega una nueva para seguir.", "error", 8000);
-          } else throw e2;
-        }
+        await cargarDatos();
       } catch (e2) { err.textContent = e2.message; err.hidden = false; }
       finally { btn.disabled = false; btn.textContent = "Entrar"; }
     });
 
     $("#probarLocal").addEventListener("click", async () => {
       local = true;
-      const master = crypto.getRandomValues(new Uint8Array(32));
-      sesion = { usuario: "prueba", nombre: "Prueba", token: "", master: aB64(master) };
-      accesosLocal = { version: 1, token: await cifrar(await llaveMaestra(master), enc.encode("x")), usuarios: [await entradaUsuario("prueba", "Prueba", "prueba-local-123", master)] };
+      sesion = { usuario: "prueba", nombre: "Prueba" };
+      personasLocal = [{ usuario: "prueba", nombre: "Prueba" }];
       await cargarDatos();
     });
 
@@ -2191,20 +2063,13 @@
       const err = $("#errorConfig"); err.hidden = true;
       const btn = $("button[type=submit]", c); btn.disabled = true; btn.textContent = "Guardando…";
       try {
-        const token = c.elements.token.value.trim();
+        const codigo = c.elements.codigo.value.trim();
         const nombre = c.elements.nombre.value.trim();
         const usuario = c.elements.usuario.value.trim().toLowerCase();
         if (!usuarioValido(usuario)) throw new Error("El usuario debe tener de 3 a 20 letras o números, sin espacios ni tildes.");
         const clave = leerClaves(c);
-        await puedeGuardar(token);
         local = false;
-        const { acc: viejo, sha: s } = await leerAccesos(token);
-        if (viejo?.usuarios?.length && !confirm(`El panel ya estaba configurado con ${viejo.usuarios.length} persona(s). Si sigues, esos accesos se borran y quedas solo tú (después puedes volver a darles acceso). ¿Seguir?`)) return;
-        const master = crypto.getRandomValues(new Uint8Array(32));
-        const acc = { version: 1, token: await cifrar(await llaveMaestra(master), enc.encode(token)), usuarios: [await entradaUsuario(usuario, nombre, clave, master)] };
-        await guardarAccesos(acc, s, "Panel: configuración de accesos", token);
-        sesion = { usuario, nombre, token, master: aB64(master) };
-        guardarSesion(sesion, true);
+        sesion = await enviar("/configurar", { codigo, usuario, nombre, ...await claveNueva(clave) });
         c.reset();
         await cargarDatos();
         aviso(`¡Listo, ${nombre}! Desde ahora entras con el usuario “${usuario}”.`, "ok", 7000);
@@ -2221,23 +2086,10 @@
     $("#errorEntrar").textContent = "Este navegador es muy antiguo para el panel. Actualízalo o usa Chrome.";
     $("#errorEntrar").hidden = false;
   } else {
-    const s = leerSesion();
-    if (s?.token && s.master) {
-      sesion = s;
-      /* Si a esta persona le quitaron el acceso, su sesión guardada deja de servir */
-      leerAccesosPublico().then(acc => {
-        const fuera = () => {
-          borrarSesion(); sesion = null; data = null; marcarCambio(false); mostrar("entrar");
-          $("#errorEntrar").textContent = "Tu acceso cambió. Entra de nuevo con tu usuario y contraseña."; $("#errorEntrar").hidden = false;
-        };
-        if (acc?.usuarios && !acc.usuarios.some(u => u.usuario === s.usuario)) return fuera();
-        if (acc?.token) return llaveVigente(acc, deB64(s.master)).catch(fuera);
-      }).catch(() => { /* sin internet: se revisa la próxima vez */ });
-      cargarDatos().catch(e => {
-        borrarSesion(); sesion = null; mostrar("entrar");
-        $("#errorEntrar").textContent = e.status === 401 ? "La sesión venció. Entra de nuevo." : e.message;
-        $("#errorEntrar").hidden = false;
-      });
-    } else mostrar("entrar");
+    borrarRestosViejos();
+    api("/yo").then(yo => { sesion = yo; return cargarDatos(); }).catch(e => {
+      sesion = null; mostrar("entrar");
+      if (e.status && e.status !== 401) { $("#errorEntrar").textContent = e.message; $("#errorEntrar").hidden = false; }
+    });
   }
 })();

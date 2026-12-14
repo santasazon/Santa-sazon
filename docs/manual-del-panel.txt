@@ -65,9 +65,13 @@ PANEL DE ADMINISTRACIÓN (la forma fácil de cambiar el menú)
   Se entra con usuario y contraseña.
 
   PRIMERA VEZ (una sola vez): en la pantalla de entrada toca "¿Es la primera vez?",
-  pega la clave de GitHub (ahí mismo explica cómo sacarla) y crea tu usuario.
-  La clave de GitHub queda guardada CIFRADA con la contraseña en public/admin/accesos.json:
-  sin una contraseña correcta no sirve para nada.
+  escribe el CÓDIGO INICIAL (el que se guardó en Cloudflare) y crea tu usuario.
+  Después das acceso a los demás desde el panel.
+
+  La clave de GitHub NO está en el panel: está guardada en Cloudflare
+  (Worker santa-sazon → Settings → Variables and Secrets → GITHUB_TOKEN).
+  Si vence (normalmente cada año), se crea una nueva en GitHub y se cambia ahí.
+  Nadie del equipo tiene que hacer nada.
 
   Pestañas:
     Platos       avisos (plato del día, promociones), precios, fotos, descripción,
@@ -80,14 +84,13 @@ PANEL DE ADMINISTRACIÓN (la forma fácil de cambiar el menú)
                  domicilios, eventos
     Hoteles      hoteles aliados y sus fotos
     (tu nombre)  historial de cambios (y volver a una versión anterior),
-                 dar o quitar acceso, cambiar contraseña, cambiar la clave de GitHub
+                 dar o quitar acceso, cambiar contraseña
 
-  QUITAR EL ACCESO A ALGUIEN: en (tu nombre) → Quitar. Si esa persona tenía la sesión
-  abierta, se le cierra sola. Si no confías en ella (ej. alguien que se fue mal), haz
-  además esto para que su clave vieja no sirva NUNCA más:
-    1. Crea una clave de GitHub nueva y borra la vieja en github.com.
-    2. En la entrada del panel toca "¿Es la primera vez?" y configúralo de nuevo.
-    3. Vuelve a dar acceso a las personas que sí deben entrar.
+  QUITAR EL ACCESO A ALGUIEN: en (tu nombre) → Quitar. Desde ese momento ya no puede
+  entrar, y si tenía la sesión abierta en algún equipo, se le cierra.
+
+  CONTRASEÑAS: después de 5 intentos fallidos, ese usuario queda bloqueado 15 minutos.
+  Al cambiar tu contraseña se cierran tus sesiones en los otros equipos.
 
   Si dos personas publican casi al mismo tiempo, el panel junta los dos cambios solo.
   Si los dos cambiaron lo mismo, avisa y hay que tocar "Deshacer" y repetir.

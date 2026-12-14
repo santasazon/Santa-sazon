@@ -1,9 +1,17 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "santa-sazon",
-  "compatibility_date": "2026-12-01",
-  // Solo se publica la carpeta public/
+  "compatibility_date": "2026-11-01",
+  // Servidor del panel: solo atiende /api/*
+  "main": "api/worker.js",
+  // La página: solo se publica la carpeta public/
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "run_worker_first": ["/api/*"]
+  },
+  // Base de datos: personas, sesiones e intentos fallidos
+  "d1_databases": [
+    { "binding": "DB", "database_name": "santa-sazon", "database_id": "b59b374b-7648-4181-9d9e-960d14f49f1a" }
+  ],
+  "observability": { "enabled": true }
 }
