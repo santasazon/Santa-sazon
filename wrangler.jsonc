@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "santa-sazon",
+  "compatibility_date": "2026-12-01",
+  // Solo se publica la carpeta public/
+  "assets": {
+    "directory": "./public"
+  }
+}

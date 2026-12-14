@@ -4,8 +4,8 @@ Menú digital de **Santa Sazón Restaurante y Eventos** (sedes Abejorral e Itag�
 con pedidos por WhatsApp, promociones, avisos, hoteles aliados y un panel para que el restaurante
 edite todo sin programar.
 
-- Página: https://juand123-marker.github.io/Santa-sazon/
-- Panel: https://juand123-marker.github.io/Santa-sazon/admin/
+- Página: https://santasazon.github.io/Santa-sazon/
+- Panel: https://santasazon.github.io/Santa-sazon/admin/
 
 ## Estructura
 

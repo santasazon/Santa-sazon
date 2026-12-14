@@ -18,7 +18,7 @@
   const aB64 = u8 => { let b = ""; for (let i = 0; i < u8.length; i += 0x8000) b += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(b); };
   const deB64 = s => Uint8Array.from(atob(String(s).replace(/\s/g, "")), c => c.charCodeAt(0));
 
-  const REPO = { owner: "JuanD123-marker", repo: "Santa-sazon", branch: "main" };
+  const REPO = { owner: "santasazon", repo: "Santa-sazon", branch: "main" };
   const RUTA_JSON = "public/data/menu.json";
   const RUTA_ACCESOS = "public/admin/accesos.json";
   const RUTA_IMG = "public/assets/img/";
