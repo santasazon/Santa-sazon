@@ -683,3 +683,17 @@ body.has-cart .footer { padding-bottom: 170px; }
   .sede-card__horario { padding: 14px 16px; }
   .horario li { font-size: .9rem; }
 }
+
+/* Barra de categorías: menú a la izquierda, botón "Más" (resto de la página) a la derecha */
+.catnav__fila { display: flex; align-items: center; gap: 8px; }
+.catnav__fila .catnav__marco { flex: 1; min-width: 0; }
+.catnav__mas { position: relative; flex: none; }
+.catnav__mas[hidden] { display: none; }
+.catnav__mas-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(235, 208, 143, .45); background: transparent; color: var(--crema-50); font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; }
+.catnav__mas-btn .icon { width: 16px; height: 16px; }
+.catnav__mas-btn[aria-expanded="true"], .catnav__mas-btn.is-active { background: var(--oro-300); color: var(--vino-900); border-color: var(--oro-300); }
+.catnav__menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 220px; padding: 8px; display: grid; gap: 2px; border-radius: var(--r-md); background: var(--vino-900); border: 1px solid rgba(235, 208, 143, .3); box-shadow: 0 16px 36px rgba(0, 0, 0, .45); }
+.catnav__menu[hidden] { display: none; }
+.catnav .catnav__menu a { display: block; padding: 11px 14px; border-radius: 10px; font-size: .95rem; }
+.catnav .catnav__menu a.is-active { background: rgba(235, 208, 143, .16); color: var(--oro-300); }
+@media (hover: hover) { .catnav .catnav__menu a:hover { background: rgba(255, 255, 255, .06); border-color: transparent; } }

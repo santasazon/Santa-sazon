@@ -352,12 +352,18 @@
 
   /* ---------- Navegación por categorías ---------- */
   function renderNav() {
-    const porBloque = { menu: MENU.map(s => [s.id, s.menu]), bebidas: [["bebidas", "Bebidas"]], domicilios: [["domicilios", "Domicilios"]],
-      eventos: [["eventos", "Eventos"]], hoteles: [["hoteles", "Hoteles"]], contacto: [["contacto", "Sedes"]] };
-    const enlaces = [["promociones", "🔥 Promos"], ...SS.ordenPagina(PAGINA).flatMap(id => porBloque[id] || [])]
-      .filter(([id]) => id === "promociones" || !document.getElementById(id)?.hidden);
-    const track = $("#catnav");
+    /* La barra lleva solo el menú (platos y bebidas); el resto de la página va en "Más" */
+    const porBloque = { menu: MENU.map(s => [s.id, s.menu]), bebidas: [["bebidas", "Bebidas"]] };
+    const deMas = { domicilios: "Domicilios", eventos: "Eventos", hoteles: "Hoteles aliados", historia: "Nuestra historia", contacto: "Sedes y horario" };
+    const visible = id => !document.getElementById(id)?.hidden;
+    const orden = SS.ordenPagina(PAGINA);
+    const enlaces = [["promociones", "🔥 Promos"], ...orden.flatMap(id => porBloque[id] || [])]
+      .filter(([id]) => id === "promociones" || visible(id));
+    const otros = orden.filter(id => deMas[id] && document.getElementById(id) && visible(id)).map(id => [id, deMas[id]]);
+    const track = $("#catnav"), mas = $("#catnavMas");
     track.innerHTML = enlaces.map(([id, t]) => `<a href="#${esc(id)}" data-id="${esc(id)}" ${id === "promociones" && !document.getElementById(id) ? "hidden" : ""}>${esc(t)}</a>`).join("");
+    mas.innerHTML = otros.map(([id, t]) => `<a href="#${esc(id)}" data-id="${esc(id)}">${esc(t)}</a>`).join("");
+    $(".catnav__mas").hidden = !otros.length;
 
     /* Marca la categoría visible. Solo desplaza la barra horizontalmente
        (nunca la página), para que el scroll no se trabe en el celular. */
@@ -366,6 +372,8 @@
       if (id === actual) return;
       actual = id;
       $$("a", track).forEach(a => a.classList.toggle("is-active", a.dataset.id === id));
+      $$("a", mas).forEach(a => a.classList.toggle("is-active", a.dataset.id === id));
+      $("#catnavMasBtn").classList.toggle("is-active", otros.some(([o]) => o === id));
       const a = $(`a[data-id="${id}"]`, track);
       if (a) {
         const destino = a.offsetLeft - (track.clientWidth - a.offsetWidth) / 2;
@@ -375,7 +383,7 @@
     obsNav = new IntersectionObserver(entradas => {
       entradas.forEach(e => { if (e.isIntersecting) marcar(e.target.id); });
     }, { rootMargin: "-40% 0px -55% 0px" });
-    idsNav = enlaces.map(([id]) => id);
+    idsNav = [...enlaces, ...otros].map(([id]) => id);
     observarNav();
   }
   let obsNav = null, idsNav = [];
@@ -403,6 +411,39 @@
     const track = $("#catnav"), marco = track.parentElement;
     marco.classList.toggle("hay-izq", track.scrollLeft > 4);
     marco.classList.toggle("hay-der", track.scrollLeft + track.clientWidth < track.scrollWidth - 4);
+  }
+  /* Botón "Más": abre y cierra la lista de secciones de la página */
+  function initMasNav() {
+    const btn = $("#catnavMasBtn"), lista = $("#catnavMas");
+    const abrir = si => { lista.hidden = !si; btn.setAttribute("aria-expanded", si); };
+    btn.addEventListener("click", e => { e.stopPropagation(); abrir(lista.hidden); });
+    lista.addEventListener("click", e => { if (e.target.closest("a")) abrir(false); });
+    document.addEventListener("click", e => { if (!lista.hidden && !e.target.closest(".catnav__mas")) abrir(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !lista.hidden) { abrir(false); btn.focus(); } });
+    addEventListener("scroll", () => { if (!lista.hidden) abrir(false); }, { passive: true });
+  }
+  /* Enlaces internos (#seccion): las secciones del menú calculan su alto al verse,
+     así que un salto largo puede quedar corto. Al terminar de bajar, se corrige. */
+  function initSaltos() {
+    document.addEventListener("click", e => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const id = decodeURIComponent(a.getAttribute("href").slice(1)), el = id && document.getElementById(id);
+      if (!el) return;
+      e.preventDefault();
+      history.pushState(null, "", "#" + id);
+      el.scrollIntoView({ behavior: SUAVE, block: "start" });
+      let veces = 0;
+      const t0 = Date.now();
+      const corregir = () => {
+        if (Date.now() - t0 > 3000) return; // el cliente ya siguió bajando por su cuenta
+        const antes = scrollY;
+        el.scrollIntoView({ behavior: "instant", block: "start" });
+        if (Math.abs(scrollY - antes) > 4 && ++veces < 4) setTimeout(corregir, 120);
+      };
+      if ("onscrollend" in window) addEventListener("scrollend", corregir, { once: true });
+      else setTimeout(corregir, 900);
+    });
   }
   function initBordesNav() {
     const track = $("#catnav");
@@ -932,7 +973,7 @@
   renderHoteles();
   ordenarPagina();
   renderNav();
-  initBordesNav();
+  initBordesNav(); initMasNav(); initSaltos();
   initBuscador();
   initDialogs();
   initDetalle();
