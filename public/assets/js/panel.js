@@ -514,11 +514,28 @@
       </div>`).join("")}
       <button type="button" class="boton boton--agregar" data-act="agregar" data-path="${path}" data-tpl="${tpl}">${txtAgregar}</button>`;
   }
+  function tarjetaOrden() {
+    const orden = SS.ordenPagina(data.pagina), ocultas = data.pagina?.ocultas || [];
+    const nombre = Object.fromEntries(SS.BLOQUES);
+    return `<section class="tarjeta"><div class="tarjeta__cabeza"><h2>Orden de la página<small>Sube o baja cada parte, o escóndela. El inicio siempre va primero.</small></h2></div><div class="tarjeta__cuerpo">
+      ${orden.map((id, i) => {
+        const oculta = ocultas.includes(id);
+        return `<div class="opcion bloque-orden${oculta ? " bloque-orden--oculto" : ""}"><b>${i + 1}. ${esc(nombre[id])}${oculta ? " <small>(escondida)</small>" : ""}</b>
+          <div class="orden">
+            <button type="button" class="boton boton--suave boton--chico" data-act="verBloque" data-id="${id}">${oculta ? "Mostrar" : "Esconder"}</button>
+            <button type="button" class="icono" data-act="moverBloque" data-id="${id}" data-dir="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir ${esc(nombre[id])}">↑</button>
+            <button type="button" class="icono" data-act="moverBloque" data-id="${id}" data-dir="1" ${i === orden.length - 1 ? "disabled" : ""} aria-label="Bajar ${esc(nombre[id])}">↓</button>
+          </div></div>`;
+      }).join("")}
+      <p class="ayuda">La barra de categorías de arriba de la página sigue este mismo orden.</p>
+    </div></section>`;
+  }
   function pantallaRestaurante() {
     const n = data.negocio;
     n.eventos ||= {};
     return `
-      <div class="titulo"><h1>Restaurante</h1><p>Direcciones, horarios, domicilios y eventos. Estos datos salen en la parte de abajo de la página.</p></div>
+      <div class="titulo"><h1>Restaurante</h1><p>Orden de la página, direcciones, horarios, domicilios y eventos.</p></div>
+      ${tarjetaOrden()}
       <section class="tarjeta"><div class="tarjeta__cabeza"><h2>Sedes</h2></div><div class="tarjeta__cuerpo">
         ${lista("negocio.sedes", "sede", "+ Agregar sede", p => `
           <div class="fila2">
@@ -619,7 +636,78 @@
     if (vista === "cuenta") renderVista();
   }
 
-  const PANTALLAS = { platos: pantallaPlatos, agotados: pantallaAgotados, bebidas: pantallaBebidas, restaurante: pantallaRestaurante, hoteles: pantallaHoteles, cuenta: pantallaCuenta };
+  /* ---------- Números (estadísticas propias) ---------- */
+  let est = null, estDias = 30, estCargando = false;
+  async function cargarNumeros() {
+    if (estCargando) return;
+    estCargando = true;
+    try { est = local ? { porSede: [], detalles: [], porDia: [], dias: estDias, local: true } : await api(`/estadisticas?dias=${estDias}`); }
+    catch (e) { est = { error: e.message }; }
+    estCargando = false;
+    if (vista === "numeros") renderVista();
+  }
+  const cifra = n => Number(n || 0).toLocaleString("es-CO");
+  function ranking(titulo, filas, unidad, conValor = false) {
+    if (!filas.length) return "";
+    const max = Math.max(...filas.map(f => f.n));
+    return `<section class="tarjeta"><div class="tarjeta__cabeza"><h2>${esc(titulo)}</h2></div><div class="tarjeta__cuerpo">
+      <ol class="ranking">${filas.slice(0, 8).map(f => `
+        <li><span class="ranking__nombre">${esc(f.detalle)}</span>
+          <span class="ranking__barra" aria-hidden="true"><i style="width:${Math.max(3, Math.round(f.n / max * 100))}%"></i></span>
+          <span class="ranking__cifra">${cifra(f.n)} ${unidad}${conValor && f.valor ? ` · ${pesos(f.valor)}` : ""}</span></li>`).join("")}</ol>
+    </div></section>`;
+  }
+  function pantallaNumeros() {
+    if (!est && !estCargando) cargarNumeros();
+    const periodos = [[1, "Hoy"], [7, "7 días"], [30, "30 días"], [90, "90 días"]];
+    const cabeza = `<div class="titulo"><h1>Números</h1><p>Lo que hacen los clientes en la página. Solo se cuentan las veces, nunca quién fue.</p></div>
+      <div class="segmento segmento--periodo">${periodos.map(([d, t]) => `<button type="button" data-act="numerosDias" data-valor="${d}" class="${d === estDias ? "activo" : ""}">${t}</button>`).join("")}</div>`;
+    if (!est || estCargando) return cabeza + `<p class="vacio">Cargando…</p>`;
+    if (est.error) return cabeza + `<p class="vacio">${esc(est.error)}</p>`;
+    const suma = (ev, campo = "n", sede) => est.porSede.filter(r => r.evento === ev && (!sede || r.sede === sede)).reduce((t, r) => t + (r[campo] || 0), 0);
+    const det = ev => est.detalles.filter(r => r.evento === ev);
+    const juntar = evs => { const m = new Map(); est.detalles.filter(r => evs.includes(r.evento)).forEach(r => { const x = m.get(r.detalle) || { detalle: r.detalle, n: 0 }; x.n += r.n; m.set(r.detalle, x); }); return [...m.values()].sort((a, b) => b.n - a.n); };
+    const tiles = [
+      ["Visitas", cifra(suma("Visitó la página")), "personas que abrieron la página"],
+      ["Pedidos enviados", cifra(suma("Envió un pedido")), `por ${pesos(suma("Envió un pedido", "valor"))} en total`],
+      ["Mensajes por WhatsApp", cifra(suma("Escribió por WhatsApp")), "tocaron un botón de WhatsApp"],
+      ["Cotizaciones de eventos", cifra(suma("Cotizó un evento")), "tocaron “Cotizar mi evento”"]
+    ];
+    /* Visitas por día */
+    let grafica = "";
+    if (est.dias > 1 && est.desde) {
+      const dias = []; for (let t = new Date(est.desde + "T12:00:00"); dias.length < est.dias; t.setDate(t.getDate() + 1)) dias.push(t.toISOString().slice(0, 10));
+      const v = Object.fromEntries(est.porDia.filter(r => r.evento === "Visitó la página").map(r => [r.dia, r.n]));
+      const p = Object.fromEntries(est.porDia.filter(r => r.evento === "Envió un pedido").map(r => [r.dia, r.n]));
+      const max = Math.max(1, ...dias.map(d => v[d] || 0));
+      grafica = `<section class="tarjeta"><div class="tarjeta__cabeza"><h2>Visitas por día<small>Máximo: ${cifra(max)} en un día</small></h2></div><div class="tarjeta__cuerpo">
+        <div class="barras" role="img" aria-label="Visitas por día en los últimos ${est.dias} días">${dias.map(d => {
+          const n = v[d] || 0, f = SS.fechaCorta(d);
+          return `<span class="barras__dia" title="${esc(f)}: ${cifra(n)} visitas, ${cifra(p[d] || 0)} pedidos"><i style="height:${n ? Math.max(4, Math.round(n / max * 100)) : 0}%"></i></span>`;
+        }).join("")}</div>
+        <div class="barras__eje"><span>${esc(SS.fechaCorta(dias[0]))}</span><span>${esc(SS.fechaCorta(dias[dias.length - 1]))}</span></div>
+      </div></section>`;
+    }
+    const sedesN = [...new Set(est.porSede.filter(r => r.sede !== "Sin escoger").map(r => r.sede))];
+    const tablaSedes = sedesN.length ? `<section class="tarjeta"><div class="tarjeta__cabeza"><h2>Por sede</h2></div><div class="tarjeta__cuerpo tabla-scroll">
+      <table class="tabla"><thead><tr><th>Sede</th><th>Pedidos</th><th>Valor</th><th>WhatsApp</th><th>Cómo llegar</th></tr></thead><tbody>
+      ${sedesN.map(x => `<tr><th>${esc(x)}</th><td>${cifra(suma("Envió un pedido", "n", x))}</td><td>${pesos(suma("Envió un pedido", "valor", x))}</td><td>${cifra(suma("Escribió por WhatsApp", "n", x))}</td><td>${cifra(suma("Sede: cómo llegar", "n", x))}</td></tr>`).join("")}
+      </tbody></table></div></section>` : "";
+    const nada = !est.porSede.length;
+    return cabeza + `
+      <div class="cifras">${tiles.map(([t, n, d]) => `<div class="cifra"><small>${t}</small><b>${n}</b><span>${d}</span></div>`).join("")}</div>
+      ${nada ? `<p class="vacio">${est.local ? "En el modo de prueba no hay números." : "Todavía no hay datos en este periodo. Se empiezan a contar desde que se activó esta sección."}</p>` : ""}
+      ${grafica}${tablaSedes}
+      ${ranking("Platos más agregados al pedido", det("Agregó al pedido"), "veces", true)}
+      ${ranking("Platos más vistos", det("Vio un plato"), "veces")}
+      ${ranking("Lo que más buscan", det("Buscó"), "veces")}
+      ${ranking("Cómo llegan a la página", det("Visitó la página"), "visitas")}
+      ${ranking("Avisos más tocados", det("Tocó un aviso"), "veces")}
+      ${ranking("Hoteles (fotos, WhatsApp, cómo llegar y página)", juntar(["Hotel: vio fotos", "Hotel: escribió por WhatsApp", "Hotel: cómo llegar", "Hotel: abrió su página"]), "clics")}
+      <p class="ayuda">Las visitas también se ven en Cloudflare → Web Analytics.</p>`;
+  }
+
+  const PANTALLAS = { numeros: pantallaNumeros, platos: pantallaPlatos, agotados: pantallaAgotados, bebidas: pantallaBebidas, restaurante: pantallaRestaurante, hoteles: pantallaHoteles, cuenta: pantallaCuenta };
 
   function renderVista() {
     $$("[data-vista]").forEach(b => { const on = b.dataset.vista === vista; b.classList.toggle("activo", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
@@ -1316,6 +1404,24 @@
         marcarCambio(); aviso("Eliminado. Recuerda publicar.");
         return;
       }
+      case "numerosDias": {
+        estDias = Number(b.dataset.valor) || 30; est = null; renderVista(); cargarNumeros();
+        return;
+      }
+      case "moverBloque": {
+        const orden = SS.ordenPagina(data.pagina), k = orden.indexOf(b.dataset.id), j = k + Number(b.dataset.dir);
+        if (k < 0 || j < 0 || j >= orden.length) return;
+        [orden[k], orden[j]] = [orden[j], orden[k]];
+        data.pagina = { ...data.pagina, orden };
+        break;
+      }
+      case "verBloque": {
+        const id = b.dataset.id, ocultas = new Set(data.pagina?.ocultas || []);
+        if (ocultas.has(id)) ocultas.delete(id); else ocultas.add(id);
+        data.pagina = { ...data.pagina, ocultas: [...ocultas] };
+        if (!ocultas.size) delete data.pagina.ocultas;
+        break;
+      }
       case "subir": case "bajar": {
         const arr = obtener(path); const j = act === "subir" ? i - 1 : i + 1;
         if (j < 0 || j >= arr.length) return;
@@ -1885,6 +1991,7 @@
     if (cats(a) !== cats(d)) cosas.push("categorías y orden");
     if (J(a.negocio) !== J(d.negocio)) cosas.push("datos del restaurante");
     if (J(a.hoteles) !== J(d.hoteles)) cosas.push("hoteles");
+    if (J(a.pagina) !== J(d.pagina)) cosas.push("orden de la página");
     if (J(a.catalogos || {}) !== J(d.catalogos || {})) cosas.push("etiquetas e íconos");
     const promos = x => J((x.menu || []).flatMap(s => (s.grupos || []).flatMap(g => (g.platos || []).map(p => p.promo || null))));
     if (promos(a) !== promos(d)) cosas.unshift("promociones");
@@ -2025,6 +2132,7 @@
       original = dec.decode(deB64(f.content)); sha = f.sha;
     }
     data = JSON.parse(original);
+    est = null; cachePersonas = null;
     prepararDatos();
     $("#nombreUsuario").textContent = sesion.nombre || sesion.usuario;
     marcarCambio(false);

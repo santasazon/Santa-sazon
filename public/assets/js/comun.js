@@ -217,6 +217,15 @@ window.SS = (() => {
       : `<div class="promo promo--${estilo}">${inner}</div>`;
   }
 
-  return { ahora, hoy, fechaCorta, textoFin, avisoHTML, estadoPromo, precioPromo, selloPromo, textoPromo, pagaPor, textoDias, esFestivo, festivos, hora12, aMin, estadoSede, textoHorario, categoriaDisponible, agotadoEn, DIAS, DIAS_CORTOS,
+  /* Partes de la página que se pueden ordenar o esconder desde el panel (Restaurante → Orden de la página) */
+  const BLOQUES = [["menu", "Menú (platos)"], ["bebidas", "Bebidas"], ["domicilios", "Domicilios"], ["eventos", "Eventos"],
+    ["hoteles", "Hoteles aliados"], ["historia", "Nuestra historia"], ["contacto", "Sedes y horario"]];
+  function ordenPagina(pagina) {
+    const ids = BLOQUES.map(b => b[0]);
+    const orden = (pagina?.orden || []).filter((id, i, a) => ids.includes(id) && a.indexOf(id) === i);
+    return [...orden, ...ids.filter(id => !orden.includes(id))];
+  }
+
+  return { BLOQUES, ordenPagina, ahora, hoy, fechaCorta, textoFin, avisoHTML, estadoPromo, precioPromo, selloPromo, textoPromo, pagaPor, textoDias, esFestivo, festivos, hora12, aMin, estadoSede, textoHorario, categoriaDisponible, agotadoEn, DIAS, DIAS_CORTOS,
     ICONOS, ETIQUETAS, ESTILOS_AVISO, EMOJIS, iconosDe };
 })();

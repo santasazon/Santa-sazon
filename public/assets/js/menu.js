@@ -5,7 +5,7 @@
 (async () => {
   "use strict";
 
-  let MENU = [], BEBIDAS = [], NEGOCIO = {}, HOTELES = [], ANUNCIOS = [];
+  let MENU = [], BEBIDAS = [], NEGOCIO = {}, HOTELES = [], ANUNCIOS = [], PAGINA = {};
   const SS = window.SS;
   const CLAVE_SEDE = "santasazon-sede";
   const BORRADOR = new URLSearchParams(location.search).get("vista") === "borrador";
@@ -48,18 +48,34 @@
   /* Foto pequeña para las tarjetas (las .webp tienen una copia liviana en mini/) */
   const fotoMini = f => !f || /^https?:\/\//i.test(f) || !/\.webp$/i.test(f) ? rutaFoto(RUTA_FOTOS, f || "") : RUTA_FOTOS + "mini/" + f;
 
-  /* ---------- Estadísticas (apagadas por ahora) ---------- */
-  const medir = (evento, datos = {}) => { try { window.umami?.track(evento, { sede: sedeActual()?.nombre || "Sin escoger", ...datos }); } catch { /* */ } };
+  /* ---------- Estadísticas propias (/api/evento): solo conteos, sin datos personales ---------- */
+  let colaEventos = [], tEventos;
+  function enviarEventos() {
+    clearTimeout(tEventos);
+    if (!colaEventos.length) return;
+    const cuerpo = JSON.stringify({ eventos: colaEventos.splice(0, 25) });
+    try { navigator.sendBeacon?.("/api/evento", new Blob([cuerpo], { type: "text/plain" })) || fetch("/api/evento", { method: "POST", body: cuerpo, keepalive: true }).catch(() => { /* */ }); } catch { /* */ }
+    if (colaEventos.length) tEventos = setTimeout(enviarEventos, 1000);
+  }
+  function medir(evento, datos = {}) {
+    if (BORRADOR) return;
+    colaEventos.push({
+      e: evento, s: datos.a || sedeActual()?.nombre || "Sin escoger",
+      d: datos.plato || datos.hotel || datos.aviso || datos.texto || datos.entrega || datos.desde || datos.origen || "",
+      v: datos.total || datos.valor || 0
+    });
+    clearTimeout(tEventos); tEventos = setTimeout(enviarEventos, 4000);
+  }
   const dm = (evento, datos = {}) => `data-medir="${esc(evento)}" data-medir-datos="${esc(JSON.stringify(datos))}"`;
   function cargarEstadisticas() {
-    const id = NEGOCIO.estadisticas?.umami;
-    if (!/^[0-9a-f-]{36}$/i.test(id || "") || BORRADOR || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
-    const sc = document.createElement("script");
-    sc.defer = true; sc.src = "https://cloud.umami.is/script.js"; sc.dataset.websiteId = id;
-    /* Si llegó por un QR o enlace con ?sede=, se anota apenas cargue */
-    const pedida = new URLSearchParams(location.search).get("sede");
-    if (pedida && sedeActual()) sc.addEventListener("load", () => medir("Llegó por QR o enlace"), { once: true });
-    document.head.appendChild(sc);
+    addEventListener("pagehide", enviarEventos);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") enviarEventos(); });
+    try { if (sessionStorage.getItem("ss-visita")) return; sessionStorage.setItem("ss-visita", "1"); } catch { /* */ }
+    const ref = (() => { try { return new URL(document.referrer).hostname; } catch { return ""; } })();
+    const origen = new URLSearchParams(location.search).get("sede") ? "QR o enlace de sede"
+      : /instagram/.test(ref) ? "Instagram" : /facebook|fb\./.test(ref) ? "Facebook" : /google\./.test(ref) ? "Google"
+      : /whatsapp|wa\.me/.test(ref) ? "WhatsApp" : ref && ref !== location.hostname ? "Otra página" : "Directo";
+    medir("Visitó la página", { origen });
   }
 
   const fotosDe = p => [p.foto, ...(p.fotos || [])].filter(Boolean);
@@ -333,7 +349,9 @@
 
   /* ---------- Navegación por categorías ---------- */
   function renderNav() {
-    const enlaces = [["promociones", "🔥 Promos"], ...MENU.map(s => [s.id, s.menu]), ["bebidas", "Bebidas"], ["domicilios", "Domicilios"], ["eventos", "Eventos"], ["hoteles", "Hoteles"], ["contacto", "Sedes"]]
+    const porBloque = { menu: MENU.map(s => [s.id, s.menu]), bebidas: [["bebidas", "Bebidas"]], domicilios: [["domicilios", "Domicilios"]],
+      eventos: [["eventos", "Eventos"]], hoteles: [["hoteles", "Hoteles"]], contacto: [["contacto", "Sedes"]] };
+    const enlaces = [["promociones", "🔥 Promos"], ...SS.ordenPagina(PAGINA).flatMap(id => porBloque[id] || [])]
       .filter(([id]) => id === "promociones" || !document.getElementById(id)?.hidden);
     const track = $("#catnav");
     track.innerHTML = enlaces.map(([id, t]) => `<a href="#${esc(id)}" data-id="${esc(id)}" ${id === "promociones" && !document.getElementById(id) ? "hidden" : ""}>${esc(t)}</a>`).join("");
@@ -358,6 +376,16 @@
     observarNav();
   }
   let obsNav = null, idsNav = [];
+
+  /* Orden y secciones escondidas, según el panel */
+  function ordenarPagina() {
+    const pie = $(".footer"), ocultas = PAGINA?.ocultas || [];
+    SS.ordenPagina(PAGINA).forEach(id => {
+      const el = document.getElementById(id); if (!el) return;
+      pie.before(el);
+      if (ocultas.includes(id)) el.hidden = true;
+    });
+  }
 
   /* "Ver más" solo cuando la descripción no cabe en la tarjeta */
   function revisarVerMas() {
@@ -845,6 +873,7 @@
     NEGOCIO.sedes.forEach((s, i) => { s.id ||= "sede-" + i; });
     HOTELES = d.hoteles || [];
     ANUNCIOS = d.anuncios || [];
+    PAGINA = d.pagina || {};
     ICONOS = new Map(SS.iconosDe(d).map(i => [i.id, i]));
     /* Sede: la del enlace (?sede=itagui, para los QR), si no la que escogió antes */
     const pedida = new URLSearchParams(location.search).get("sede");
@@ -898,6 +927,7 @@
   renderSedes();
   renderEventos();
   renderHoteles();
+  ordenarPagina();
   renderNav();
   initBordesNav();
   initBuscador();

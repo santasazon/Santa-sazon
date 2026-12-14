@@ -21,8 +21,18 @@ const ESQUEMA = [
      iter INTEGER NOT NULL, verificador TEXT NOT NULL, creada INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS sesiones (id TEXT PRIMARY KEY, usuario TEXT NOT NULL, expira INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS intentos (clave TEXT PRIMARY KEY, fallos INTEGER NOT NULL, hasta INTEGER NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL)`
+  `CREATE TABLE IF NOT EXISTS ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS eventos (dia TEXT NOT NULL, evento TEXT NOT NULL, sede TEXT NOT NULL, detalle TEXT NOT NULL,
+     n INTEGER NOT NULL, valor INTEGER NOT NULL, PRIMARY KEY (dia, evento, sede, detalle))`
 ];
+
+/* Estadísticas: solo se guardan conteos por día (sin datos de quién visitó) */
+const EVENTOS = new Set(["Visitó la página", "Escribió por WhatsApp", "Cotizó un evento", "Sede: cómo llegar", "Abrió Instagram",
+  "Hotel: vio fotos", "Hotel: escribió por WhatsApp", "Hotel: cómo llegar", "Hotel: abrió su página", "Vio un plato", "Vio una bebida",
+  "Agregó al pedido", "Envió un pedido", "Buscó", "Tocó un aviso", "Escogió sede"]);
+const MAX_EVENTOS = 25;
+const diaColombia = (ms = Date.now()) => new Date(ms - 5 * HORA * 1000).toISOString().slice(0, 10);
+const corto = (v, n = 60) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 
 /* ---------------- Utilidades ---------------- */
 const enc = new TextEncoder();
@@ -156,7 +166,8 @@ async function atender(req, env) {
 
   if (req.method !== "GET") {
     const origen = req.headers.get("Origin");
-    if (req.headers.get("X-Panel") !== "1" || (origen && origen !== url.origin)) throw new Fallo(403, "Solicitud no permitida.");
+    if (origen && origen !== url.origin) throw new Fallo(403, "Solicitud no permitida.");
+    if (ruta !== "/api/evento" && req.headers.get("X-Panel") !== "1") throw new Fallo(403, "Solicitud no permitida.");
   }
   const ip = req.headers.get("CF-Connecting-IP") || "local";
   const cuerpo = () => req.json().catch(() => { throw new Fallo(400, "Solicitud no válida."); });
@@ -169,6 +180,19 @@ async function atender(req, env) {
     const llave = await crypto.subtle.importKey("raw", await pimienta(db), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
     const falsa = new Uint8Array(await crypto.subtle.sign("HMAC", llave, enc.encode("sal:" + usuario))).slice(0, 16);
     return json({ sal: aB64(falsa), iter: ITER_FALSO });
+  }
+
+  if (ruta === "/api/evento" && req.method === "POST") {
+    const b = await req.json().catch(() => null);
+    const lista = Array.isArray(b?.eventos) ? b.eventos.slice(0, MAX_EVENTOS) : [];
+    const dia = diaColombia();
+    const filas = lista.filter(x => EVENTOS.has(x?.e)).map(x => db.prepare(
+      `INSERT INTO eventos (dia, evento, sede, detalle, n, valor) VALUES (?, ?, ?, ?, 1, ?)
+       ON CONFLICT(dia, evento, sede, detalle) DO UPDATE SET n = n + 1, valor = valor + excluded.valor`)
+      .bind(dia, x.e, corto(x.s, 40), x.e === "Buscó" ? corto(x.d, 40).toLowerCase() : corto(x.d),
+        Math.max(0, Math.min(10000000, Math.round(Number(x.v) || 0)))));
+    if (filas.length) await db.batch(filas);
+    return new Response(null, { status: 204 });
   }
 
   if (ruta === "/api/entrar" && req.method === "POST") {
@@ -257,6 +281,20 @@ async function atender(req, env) {
       db.prepare("DELETE FROM sesiones WHERE usuario = ? AND id <> ?").bind(s.usuario, s.id)
     ]);
     return json({ ok: true });
+  }
+
+  if (ruta === "/api/estadisticas" && req.method === "GET") {
+    const dias = Math.max(1, Math.min(366, Number(url.searchParams.get("dias")) || 30));
+    const desde = diaColombia(Date.now() - (dias - 1) * DIA * 1000), hasta = diaColombia();
+    const q = (sql) => db.prepare(sql).bind(desde, hasta).all().then(r => r.results);
+    const [porSede, detalles, porDia] = await Promise.all([
+      q("SELECT evento, sede, SUM(n) AS n, SUM(valor) AS valor FROM eventos WHERE dia BETWEEN ? AND ? GROUP BY evento, sede"),
+      q(`SELECT evento, detalle, SUM(n) AS n, SUM(valor) AS valor FROM eventos WHERE dia BETWEEN ? AND ? AND detalle <> ''
+         GROUP BY evento, detalle ORDER BY n DESC LIMIT 400`),
+      q(`SELECT dia, evento, SUM(n) AS n FROM eventos WHERE dia BETWEEN ? AND ?
+         AND evento IN ('Visitó la página', 'Envió un pedido', 'Escribió por WhatsApp') GROUP BY dia, evento`)
+    ]);
+    return json({ desde, hasta, dias, porSede, detalles, porDia });
   }
 
   if (ruta === "/api/gh" || ruta.startsWith("/api/gh/")) return github(req, env, url, s);
