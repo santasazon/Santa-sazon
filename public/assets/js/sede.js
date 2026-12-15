@@ -34,7 +34,12 @@
   /* Especialidades: la primera categoría del menú (sin los platos agotados todo el tiempo) */
   const cat = (d.menu || []).find(c => c.visible !== false);
   const platos = (cat?.grupos || []).flatMap(g => g.platos || []).filter(p => p.visible !== false && p.disponible !== false && !SS.agotadoEn(p, id)).slice(0, 6);
-  if (platos.length) $("#sedePlatos").innerHTML = platos.map(p => `<li><b>${esc(p.nombre)}</b>${p.descripcion ? `<span>${esc(p.descripcion)}</span>` : ""}${p.precio ? `<span><em>${pesos(p.precio)}</em></span>` : ""}</li>`).join("");
+  /* Las .webp tienen una copia liviana en mini/. Si la foto no existe, queda solo el texto. */
+  const foto = f => !f ? "" : /^https?:/i.test(f) ? urlSegura(f) : "../assets/img/platos/" + (/\.webp$/i.test(f) ? "mini/" : "") + f;
+  if (platos.length) {
+    $("#sedePlatos").innerHTML = platos.map(p => `<li>${foto(p.foto) ? `<img src="${esc(foto(p.foto))}" alt="${esc(p.nombre)}" width="640" height="427" loading="lazy">` : ""}<div><b>${esc(p.nombre)}</b>${p.descripcion ? `<span>${esc(p.descripcion)}</span>` : ""}${p.precio ? `<span><em>${pesos(p.precio)}</em></span>` : ""}</div></li>`).join("");
+    document.querySelectorAll("#sedePlatos img").forEach(im => im.addEventListener("error", () => im.remove()));
+  }
 
   /* Ficha para Google */
   const dias = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

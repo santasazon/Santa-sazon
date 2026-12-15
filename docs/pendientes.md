@@ -17,7 +17,7 @@
 
 - [x] **Adición de huevos en los desayunos paisas:** solos $2.000, jamón $2.000, aliños $3.000, maicitos $4.000, salchicha $4.000, tocineta $4.000 y en cacerola $4.000.
 - [ ] **Horarios** de cada sede. Hoy los dos usan el mismo.
-- [ ] **Fotos:** faltan 18 platos. Los nombres exactos están en `LEEME.txt` (marcados con "FALTA").
+- [ ] **Fotos:** faltan 18 platos. Los nombres exactos están en `manual-del-panel.txt` (marcados con "FALTA").
 - [ ] **Foto de portada** (opcional) para el fondo del inicio.
 
 ## Hoteles aliados

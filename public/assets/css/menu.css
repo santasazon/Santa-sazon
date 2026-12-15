@@ -714,3 +714,6 @@ body.has-cart .footer { padding-bottom: 170px; }
 .inactivo.is-visible { display: grid; }
 .inactivo:popover-open { display: grid; }
 .inactivo b { color: var(--oro-300); font-size: 1.15em; }
+
+/* Enlaces al aviso de privacidad */
+.footer__small a, .cart-hint a { color: inherit; text-decoration: underline; }
