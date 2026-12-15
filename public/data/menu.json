@@ -83,16 +83,7 @@
       "mensaje": "Hola Santa Sazón, quiero cotizar un evento 🎉\nTipo de evento: \nFecha: \nNúmero de personas: \nLugar (restaurante o externo):"
     }
   },
-  "anuncios": [
-    {
-      "texto": "Funcionaaa",
-      "desde": "2026-12-14",
-      "hasta": "2026-12-14",
-      "titulo": "Promoción",
-      "estilo": "verde",
-      "emoji": "🌽"
-    }
-  ],
+  "anuncios": [],
   "menu": [
     {
       "id": "especialidades",
