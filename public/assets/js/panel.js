@@ -402,7 +402,7 @@
       return `
         <section class="tarjeta ${s.visible === false ? "oculta" : ""}" id="cat-${si}">
           <div class="tarjeta__cabeza">
-            <h2>${esc(s.titulo)}${s.visible === false ? "<small>Oculta en la página</small>" : ""}</h2>
+            <h2>${esc(s.titulo)}${s.visible === false ? "<small>Oculta en la página</small>" : ""}${s.horario ? `<small>🕒 ${esc(SS.categoriaDisponible(s, { dia: -1, minutos: -1 }).texto || "Todos los días")}</small>` : ""}</h2>
             <button type="button" class="boton boton--suave boton--chico" data-abrir="categoria" data-path="menu.${si}"><svg class="i" style="width:16px;height:16px"><use href="#i-lapiz"/></svg>Editar</button>
           </div>
           ${grupos}
@@ -526,6 +526,30 @@
       <p class="ayuda">Escribe una dirección completa que empiece por <b>https://</b> (Instagram, Google Maps, un formulario…) o una página de aquí que empiece por <b>/</b>, como <b>/abejorral/</b>. Si la dirección no es válida, el enlace no se muestra.</p>
     </div></section>`;
   }
+  /* ---------- Menú en inglés ---------- */
+  const faltanIngles = () => SS.textosIngles(data).flatMap(g => g.textos).filter(t => !String(data.ingles?.[t] || "").trim());
+  function tarjetaIngles() {
+    const n = faltanIngles().length;
+    return `<section class="tarjeta"><div class="tarjeta__cabeza"><h2>Menú en inglés<small>Lo que ven los clientes al tocar “EN” arriba de la página. Los pedidos siempre te llegan en español.</small></h2></div><div class="tarjeta__cuerpo">
+      <p class="ayuda ${n ? "ayuda--alerta" : ""}">${n ? `${n === 1 ? "Falta 1 texto" : `Faltan ${n} textos`} por traducir. Mientras tanto ${n === 1 ? "sale" : "salen"} en español.` : "✓ Todo está traducido."}</p>
+      <button type="button" class="boton boton--suave" data-abrir="ingles">Ver y cambiar traducciones</button>
+    </div></section>`;
+  }
+  function hojaIngles() {
+    const campoIngles = t => `<div class="opcion">
+      <label class="campo"><span class="campo__label">${esc(t)}</span>
+        <textarea data-ingles="${esc(t)}" lang="en" rows="${t.length > 70 ? 3 : 1}" style="min-height:${t.length > 70 ? 84 : 44}px" placeholder="En inglés…">${esc(data.ingles?.[t] || "")}</textarea></label>
+      <a class="enlace" href="https://translate.google.com/?sl=es&amp;tl=en&amp;op=translate&amp;text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Traducir con Google ↗</a></div>`;
+    const faltan = faltanIngles();
+    return {
+      titulo: "Menú en inglés",
+      html: `
+      <div class="bloque"><p class="ayuda">Escribe cada texto en inglés. Si cambias un texto en español, su traducción se vuelve a pedir aquí. Al terminar, toca <b>Publicar</b>.</p></div>
+      ${faltan.length ? `<div class="bloque"><h3>Por traducir <small>${faltan.length}</small></h3>${faltan.map(campoIngles).join("")}</div>` : ""}
+      ${SS.textosIngles(data).map(g => ({ ...g, textos: g.textos.filter(t => !faltan.includes(t)) })).filter(g => g.textos.length).map(g => `
+        <details class="bloque"><summary class="campo__label" style="cursor:pointer">${esc(g.titulo)} <small>${g.textos.length}</small></summary>${g.textos.map(campoIngles).join("")}</details>`).join("")}`
+    };
+  }
   function tarjetaOrden() {
     const orden = SS.ordenPagina(data.pagina), ocultas = data.pagina?.ocultas || [];
     const nombre = Object.fromEntries(SS.BLOQUES);
@@ -549,6 +573,7 @@
       <div class="titulo"><h1>Restaurante</h1><p>Orden de la página, direcciones, horarios, domicilios y eventos.</p></div>
       ${tarjetaOrden()}
       ${tarjetaEnlaces()}
+      ${tarjetaIngles()}
       <section class="tarjeta"><div class="tarjeta__cabeza"><h2>Sedes</h2></div><div class="tarjeta__cuerpo">
         ${lista("negocio.sedes", "sede", "+ Agregar sede", p => `
           <div class="fila2">
@@ -719,6 +744,7 @@
       ${ranking("Avisos más tocados", det("Tocó un aviso"), "veces")}
       ${ranking("Hoteles (fotos, WhatsApp, cómo llegar y página)", juntar(["Hotel: vio fotos", "Hotel: escribió por WhatsApp", "Hotel: cómo llegar", "Hotel: abrió su página"]), "clics")}
       ${suma("Instaló el menú") ? `<p class="ayuda">📲 ${cifra(suma("Instaló el menú"))} ${suma("Instaló el menú") === 1 ? "persona instaló" : "personas instalaron"} el menú en su celular.</p>` : ""}
+      ${suma("Abrió en inglés") ? `<p class="ayuda">🌎 ${suma("Abrió en inglés") === 1 ? "1 visita usó" : `${cifra(suma("Abrió en inglés"))} visitas usaron`} el menú en inglés.</p>` : ""}
       <p class="ayuda">Las visitas también se ven en Cloudflare → Web Analytics.</p>`;
   }
 
@@ -861,17 +887,21 @@
       </div>
       <div class="bloque">${interruptor("Mostrar en la página", "Apágala para esconder toda la categoría.", path + ".visible", true)}</div>
       <div class="bloque">
-        <label class="interruptor"><span class="interruptor__texto"><b>Solo se pide en ciertas horas</b><small>Ej. desayunos de 6:00 a 11:00 a.m. Fuera de esa hora se ven en la página pero no se pueden pedir.</small></span>
+        <label class="interruptor"><span class="interruptor__texto"><b>Solo se pide en ciertos días u horas</b><small>Ej. desayunos hasta las 11:00 a.m. o especiales solo el fin de semana. Fuera de ese horario se ven en la página, pero no se pueden pedir.</small></span>
           <input type="checkbox" data-cat-horario="${esc(path)}" ${s.horario ? "checked" : ""}></label>
         ${s.horario ? `
-          <div class="fila2">
-            <label class="campo"><span class="campo__label">Desde</span><input type="time" data-hora="${esc(path)}.horario.desde" value="${esc(s.horario.desde || "")}"></label>
-            <label class="campo"><span class="campo__label">Hasta</span><input type="time" data-hora="${esc(path)}.horario.hasta" value="${esc(s.horario.hasta || "")}"></label>
-          </div>
           <div class="campo"><span class="campo__label">Qué días</span>
             <div class="marcas">${ORDEN_DIAS.map(d => `<label class="marca marca--dia"><input type="checkbox" data-cat-dia="${esc(path)}" value="${d}" ${!s.horario.dias?.length || s.horario.dias.includes(d) ? "checked" : ""}><span>${SS.DIAS_CORTOS[d]}</span></label>`).join("")}</div>
             <span class="ayuda">Para que solo se pida el fin de semana, deja marcados Sáb y Dom.</span>
-          </div>` : ""}
+          </div>
+          ${s.horario.dias?.length ? `<label class="interruptor"><span class="interruptor__texto"><b>También los festivos</b><small>Ej. un lunes festivo, aunque el lunes no esté marcado.</small></span>
+            <input type="checkbox" data-cat-festivos="${esc(path)}" ${s.horario.festivos ? "checked" : ""}></label>` : ""}
+          <label class="interruptor"><span class="interruptor__texto"><b>Solo a ciertas horas</b><small>Apágalo si se pide todo el día.</small></span>
+            <input type="checkbox" data-cat-horas="${esc(path)}" ${s.horario.desde || s.horario.hasta ? "checked" : ""}></label>
+          ${s.horario.desde || s.horario.hasta ? `<div class="fila2">
+            <label class="campo"><span class="campo__label">Desde</span><input type="time" data-hora="${esc(path)}.horario.desde" value="${esc(s.horario.desde || "")}"></label>
+            <label class="campo"><span class="campo__label">Hasta</span><input type="time" data-hora="${esc(path)}.horario.hasta" value="${esc(s.horario.hasta || "")}"></label>
+          </div>` : ""}` : ""}
       </div>
       <div class="bloque">
         <h3>Divisiones dentro de la categoría</h3>
@@ -1335,7 +1365,7 @@
       <label class="campo"><span class="campo__label">Contraseña actual</span><input name="actual" type="password" required autocomplete="current-password"></label>
       ${formClave("La anterior deja de funcionar y se cierran tus sesiones en otros equipos.")}<button class="boton boton--primario boton--grande" type="submit">Cambiar contraseña</button></form>`
   });
-  const HOJAS = { anuncio: hojaAnuncio, precios: hojaPrecios, historial: hojaHistorial, plato: hojaPlato, lista: hojaLista, elegirLista: hojaElegirLista, categoria: hojaCategoria, grupoBebida: hojaGrupoBebida, bebida: hojaBebida, hotel: hojaHotel, personaNueva: hojaPersonaNueva, miClave: hojaMiClave };
+  const HOJAS = { ingles: hojaIngles, anuncio: hojaAnuncio, precios: hojaPrecios, historial: hojaHistorial, plato: hojaPlato, lista: hojaLista, elegirLista: hojaElegirLista, categoria: hojaCategoria, grupoBebida: hojaGrupoBebida, bebida: hojaBebida, hotel: hojaHotel, personaNueva: hojaPersonaNueva, miClave: hojaMiClave };
 
   function abrirHoja(tipo, path, sub = false) {
     hoja = { tipo, path, atras: sub ? hoja : null };
@@ -1745,6 +1775,11 @@
           if (hoja?.tipo === "lista") { const vp = $("#vistaPrevia"); if (vp) vp.innerHTML = vistaPrevia(obtener(`opcionesComunes.${hoja.path}`)); }
           return;
         }
+        if (el.matches("[data-ingles]")) {
+          data.ingles ||= {};
+          if (el.value.trim()) data.ingles[el.dataset.ingles] = el.value; else delete data.ingles[el.dataset.ingles];
+          marcarCambio(); return;
+        }
         if (!el.matches("[data-bind]")) return;
         const nombreAntes = /^menu\.\d+\.grupos\.\d+\.platos\.\d+\.nombre$/.test(el.dataset.bind) ? obtener(el.dataset.bind) : null;
         poner(el.dataset.bind, leerControl(el));
@@ -1783,8 +1818,18 @@
           marcarCambio(); refrescar(); return;
         }
         if (el.matches("[data-cat-horario]")) {
-          poner(el.dataset.catHorario + ".horario", el.checked ? { desde: "06:00", hasta: "11:00" } : undefined);
+          poner(el.dataset.catHorario + ".horario", el.checked ? { desde: "08:00", hasta: "11:00" } : undefined);
           marcarCambio(); renderHoja(); return;
+        }
+        if (el.matches("[data-cat-horas]")) {
+          const hz = obtener(el.dataset.catHoras + ".horario");
+          if (el.checked) { hz.desde = "08:00"; hz.hasta = "11:00"; } else { delete hz.desde; delete hz.hasta; }
+          marcarCambio(); renderHoja(); return;
+        }
+        if (el.matches("[data-cat-festivos]")) {
+          const hz = obtener(el.dataset.catFestivos + ".horario");
+          if (el.checked) hz.festivos = true; else delete hz.festivos;
+          marcarCambio(); return;
         }
         if (el.matches("[data-promo-dia]")) {
           const sel = $$(`[data-promo-dia]`, el.closest(".marcas")).filter(x => x.checked).map(x => Number(x.value));
@@ -1797,8 +1842,10 @@
         if (el.matches("[data-cat-dia]")) {
           const sel = $$(`[data-cat-dia]`, el.closest(".marcas")).filter(x => x.checked).map(x => Number(x.value));
           const hz = obtener(el.dataset.catDia + ".horario");
-          if (sel.length === 7 || !sel.length) delete hz.dias; else hz.dias = sel.sort((a, b2) => ORDEN_DIAS.indexOf(a) - ORDEN_DIAS.indexOf(b2));
-          if (!sel.length) { aviso("Deja al menos un día marcado.", "error"); renderHoja(); }
+          const tenia = !!hz.dias?.length;
+          if (sel.length === 7 || !sel.length) { delete hz.dias; delete hz.festivos; } else hz.dias = sel.sort((a, b2) => ORDEN_DIAS.indexOf(a) - ORDEN_DIAS.indexOf(b2));
+          if (!sel.length) aviso("Deja al menos un día marcado.", "error");
+          if (!sel.length || tenia !== !!hz.dias?.length) renderHoja();
           marcarCambio(); return;
         }
         if (el.matches("[data-hora]")) { poner(el.dataset.hora, el.value || undefined); marcarCambio(); return; }
@@ -1951,7 +1998,8 @@
     });
     d.menu.forEach(s => {
       const h = s.horario; if (!h) return;
-      if (!h.desde || !h.hasta) err.push(`${s.titulo}: falta la hora de “Solo se pide en ciertas horas”.`);
+      if (!h.desde && !h.hasta) { if (!h.dias?.length) err.push(`${s.titulo}: marca los días o las horas en que se pide, o apaga “Solo se pide en ciertos días u horas”.`); }
+      else if (!h.desde || !h.hasta) err.push(`${s.titulo}: falta una de las horas en que se pide.`);
       else if (SS.aMin(h.desde) >= SS.aMin(h.hasta)) err.push(`${s.titulo}: la hora “Hasta” debe ser después de “Desde”.`);
     });
     const nombres = new Set(); d.menu.forEach(s => s.grupos.forEach(g => g.platos.forEach(p => nombres.add(p.nombre))));
@@ -2008,6 +2056,7 @@
     if (J(a.negocio) !== J(d.negocio)) cosas.push("datos del restaurante");
     if (J(a.hoteles) !== J(d.hoteles)) cosas.push("hoteles");
     if (J(a.pagina || {}) !== J(d.pagina || {})) cosas.push("orden de la página y enlaces de “Más”");
+    if (J(a.ingles || {}) !== J(d.ingles || {})) cosas.push("menú en inglés");
     if (J(a.catalogos || {}) !== J(d.catalogos || {})) cosas.push("etiquetas e íconos");
     const promos = x => J((x.menu || []).flatMap(s => (s.grupos || []).flatMap(g => (g.platos || []).map(p => p.promo || null))));
     if (promos(a) !== promos(d)) cosas.unshift("promociones");

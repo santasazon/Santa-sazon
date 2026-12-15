@@ -5,7 +5,7 @@
 (async () => {
   "use strict";
 
-  let MENU = [], BEBIDAS = [], NEGOCIO = {}, HOTELES = [], ANUNCIOS = [], PAGINA = {};
+  let MENU = [], BEBIDAS = [], NEGOCIO = {}, HOTELES = [], ANUNCIOS = [], PAGINA = {}, TRADUCCIONES = {};
   const SS = window.SS;
   const CLAVE_SEDE = "santasazon-sede";
   const BORRADOR = new URLSearchParams(location.search).get("vista") === "borrador";
@@ -26,6 +26,54 @@
   /* Solo enlaces web normales (evita enlaces raros si los datos se editan desde el panel) */
   const urlSegura = u => /^https:\/\//i.test(String(u || "")) ? u : "";
   const CLAVE_CARRITO = "santasazon-carrito-v2";
+
+  /* ---------- Menú en inglés ----------
+     Por dentro todo sigue en español (pedido, WhatsApp, Números); ingles.js solo cambia lo que se ve.
+     Se escoge con el botón EN/ES o con un enlace ?lang=en (por ejemplo, para un QR). */
+  const CLAVE_IDIOMA = "santasazon-idioma";
+  const pedidoLang = new URLSearchParams(location.search).get("lang");
+  let INGLES = pedidoLang === "en";
+  try {
+    if (pedidoLang === "en" || pedidoLang === "es") localStorage.setItem(CLAVE_IDIOMA, pedidoLang);
+    else INGLES = localStorage.getItem(CLAVE_IDIOMA) === "en";
+  } catch { /* modo privado */ }
+  let tr = s => s, soltarIngles = () => {};
+  function activarIngles(propios) {
+    soltarIngles();
+    tr = window.SS_INGLES.traductor(propios);
+    soltarIngles = window.SS_INGLES.aplicar(tr);
+  }
+  async function cargarIngles() {
+    if (!INGLES) return;
+    try {
+      await new Promise((bien, mal) => {
+        const s = document.createElement("script");
+        s.src = "assets/js/ingles.js?v=1"; s.onload = bien; s.onerror = mal;
+        document.head.appendChild(s);
+      });
+    } catch { INGLES = false; return; } // sin internet: queda en español
+    document.documentElement.lang = "en";
+    document.title = "Santa Sazón Restaurant · Abejorral, Antioquia · Menu";
+    $("#notaIngles").hidden = false;
+    const b = $("#btnIdioma");
+    b.textContent = "ES"; b.lang = "es"; b.setAttribute("aria-label", "Ver el menú en español");
+    activarIngles();
+  }
+  function initIdioma() {
+    $("#btnIdioma").addEventListener("click", () => {
+      const nuevo = INGLES ? "es" : "en";
+      let guardado = false;
+      try { localStorage.setItem(CLAVE_IDIOMA, nuevo); guardado = true; } catch { /* modo privado */ }
+      /* Se vuelve a cargar la página en el otro idioma; el pedido no se pierde */
+      const u = new URL(location.href);
+      u.searchParams.delete("lang"); u.hash = "";
+      if (!guardado) u.searchParams.set("lang", nuevo);
+      if (u.href === location.href) location.reload(); else location.replace(u.href);
+    });
+    if (!INGLES) return;
+    try { if (sessionStorage.getItem("ss-ingles")) return; sessionStorage.setItem("ss-ingles", "1"); } catch { /* */ }
+    medir("Abrió en inglés");
+  }
 
   const platos = [];
 
@@ -518,7 +566,7 @@
         let visibles = 0;
         $$(".dish, .drink").forEach(el => {
           const p = platos[el.dataset.idx];
-          const ok = !q || normalizar(p.nombre + " " + p.descripcion).includes(q);
+          const ok = !q || normalizar(p.nombre + " " + p.descripcion + (INGLES ? ` ${tr(p.nombre)} ${tr(p.descripcion || "")}` : "")).includes(q);
           (el.classList.contains("drink") ? el.parentElement : el).hidden = !ok;
           if (ok) visibles++;
         });
@@ -621,6 +669,10 @@
     media.hidden = fotos.length === 0;
     media.innerHTML = fotos.length ? carrusel(fotos, p.nombre, RUTA_FOTOS) : "";
     $("#detalleTitulo").textContent = p.nombre;
+    /* En inglés, el nombre en español ayuda a pedirlo al mesero */
+    const enIngles = INGLES && tr(p.nombre) !== p.nombre;
+    $("#detalleEspanol").hidden = !enIngles;
+    $("#detalleEspanol").textContent = enIngles ? `In Spanish: ${p.nombrePedido || p.nombre}` : "";
     $("#detalleDesc").textContent = p.descripcion;
     const prd = !p.agotado && !p.fuera && p.promoActiva;
     $("#detalleIconos").innerHTML = iconos(p) + (prd ? `<span class="icono-plato icono-plato--promo">🔥 ${prd.tipo === "2x1" ? "2x1: pide 2 y paga 1" : "Promoción " + esc(SS.selloPromo(prd))}${SS.textoPromo(prd) ? " · " + esc(SS.textoPromo(prd)) : ""}</span>` : "");
@@ -780,13 +832,21 @@
     });
 
     $("#carritoVaciar").addEventListener("click", () => {
-      if (!confirm("¿Vaciar todo el pedido?")) return;
+      if (!confirm(tr("¿Vaciar todo el pedido?"))) return;
       carrito = []; guardarCarrito(); pintarCarrito();
     });
 
     form.addEventListener("submit", e => {
       e.preventDefault();
       if (!carrito.length) return;
+      /* Si la hora de una categoría pasó mientras armaba el pedido (ej. desayunos), esos platos ya no se piden */
+      const aTiempo = it => SS.categoriaDisponible(MENU.find(s => s.id === platos[it.idx]?.seccion)).ok;
+      const tarde = carrito.filter(it => !aTiempo(it));
+      if (tarde.length) {
+        carrito = carrito.filter(aTiempo); guardarCarrito(); pintarCarrito();
+        alert(`${tr("Estos platos ya no se pueden pedir a esta hora y se quitaron del pedido:")}\n\n• ${tarde.map(it => tr(it.nombre)).join("\n• ")}`);
+        return;
+      }
       const f = form.elements;
       const sede = NEGOCIO.sedes[Number(f.sede.value)];
       const domicilio = f.entrega.value === "domicilio";
@@ -804,7 +864,8 @@
         `Nombre: ${f.nombre.value.trim()}`,
         domicilio ? `Dirección: ${f.direccion.value.trim()}` : null,
         `Pago: ${f.pago.value}`,
-        f.nota.value.trim() ? `Nota: ${f.nota.value.trim()}` : null
+        f.nota.value.trim() ? `Nota: ${f.nota.value.trim()}` : null,
+        INGLES ? "🌎 Cliente usando el menú en inglés" : null
       ].filter(l => l != null).join("\n");
 
       medir("Envió un pedido", {
@@ -996,6 +1057,7 @@
     HOTELES = d.hoteles || [];
     ANUNCIOS = d.anuncios || [];
     PAGINA = d.pagina || {};
+    TRADUCCIONES = d.ingles || {};
     ICONOS = new Map(SS.iconosDe(d).map(i => [i.id, i]));
     /* Sede: la del enlace (?sede=itagui, para los QR), si no la que escogió antes */
     const pedida = new URLSearchParams(location.search).get("sede");
@@ -1028,6 +1090,7 @@
   }
 
   /* ---------- Inicio ---------- */
+  await cargarIngles();
   try {
     await cargarDatos();
   } catch (err) {
@@ -1040,7 +1103,9 @@
     document.body.classList.add("is-preview");
     document.body.insertAdjacentHTML("afterbegin", `<div class="preview-bar">Vista previa · así se verá cuando publiques. Los clientes todavía no lo ven.</div>`);
   }
+  if (INGLES) activarIngles(TRADUCCIONES);
   cargarEstadisticas();
+  initIdioma();
   datosGoogle();
   renderMenu();
   renderBebidas();
@@ -1051,6 +1116,7 @@
   renderHoteles();
   ordenarPagina();
   renderNav();
+  await null; // deja que el inglés traduzca la barra antes de medirla
   initBordesNav(); initMasNav(); initSaltos(); initAccesoPanel(); initInstalar();
   initBuscador();
   initDialogs();

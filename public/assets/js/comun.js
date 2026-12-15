@@ -98,11 +98,16 @@ window.SS = (() => {
     const hz = cat?.horario; if (!hz) return { ok: true };
     const dias = hz.dias?.length ? hz.dias : null;
     const a = aMin(hz.desde), c = aMin(hz.hasta);
-    const diaOk = !dias || dias.includes(cuando.dia);
+    /* festivos: además de los días marcados, también cualquier festivo de Colombia */
+    const diaOk = !dias || dias.includes(cuando.dia) || (!!hz.festivos && !!cuando.fecha && esFestivo(cuando.fecha));
     const horaOk = a == null || c == null || (cuando.minutos >= a && cuando.minutos < c);
     if (diaOk && horaOk) return { ok: true };
     const partes = [];
-    if (dias) partes.push(dias.length === 2 && dias.includes(0) && dias.includes(6) ? "sábados y domingos" : dias.map(d => plural(DIAS[d])).join(", ").replace(/(.*), /, "$1 y "));
+    if (dias) {
+      const n = [1, 2, 3, 4, 5, 6, 0].filter(d => dias.includes(d)).map(d => plural(DIAS[d]));
+      if (hz.festivos) n.push("festivos");
+      partes.push(n.join(", ").replace(/(.*), /, "$1 y "));
+    }
     if (a != null && c != null) partes.push(`de ${hora12(hz.desde)} a ${hora12(hz.hasta)}`);
     return { ok: false, texto: "Se pide " + partes.join(" ") };
   }
@@ -236,6 +241,29 @@ window.SS = (() => {
     return [...orden, ...ids.filter(id => !orden.includes(id))];
   }
 
-  return { BLOQUES, ordenPagina, urlEnlace, ahora, hoy, fechaCorta, textoFin, avisoHTML, estadoPromo, precioPromo, selloPromo, textoPromo, pagaPor, textoDias, esFestivo, festivos, hora12, aMin, estadoSede, textoHorario, categoriaDisponible, agotadoEn, DIAS, DIAS_CORTOS,
+  /* Textos del menú que necesitan traducción al inglés, por grupos (sin repetir).
+     Las etiquetas e íconos de fábrica ya están traducidos en ingles.js. */
+  const claveTexto = s => String(s ?? "").replace(/\s+/g, " ").trim();
+  function textosIngles(d) {
+    const vistos = new Set([...ETIQUETAS, ...ICONOS.map(i => i.texto)]);
+    const grupo = (titulo, textos) => ({ titulo, textos: textos.map(claveTexto).filter(t => /\p{L}/u.test(t) && !vistos.has(t) && vistos.add(t)) });
+    const n = d.negocio || {}, ev = n.eventos || {}, hoy_ = hoy();
+    const opciones = new Map();
+    (d.menu || []).forEach(s => (s.grupos || []).forEach(g => (g.platos || []).forEach(p => (p.opciones || []).forEach(o => {
+      const x = typeof o === "string" ? d.opcionesComunes?.[o] : o; if (x) opciones.set(o, x);
+    }))));
+    return [
+      ...(d.menu || []).map(s => grupo(s.titulo || s.menu || "Categoría", [s.menu, s.antetitulo, s.titulo, s.nota,
+        ...(s.grupos || []).flatMap(g => [g.subtitulo, g.nota, ...(g.platos || []).flatMap(p => [p.nombre, p.descripcion, p.etiqueta, p.precioTexto])])])),
+      grupo("Lo que escoge el cliente", [...opciones.values()].flatMap(o => [o.nombre, ...(o.valores || []).map(v => typeof v === "string" ? v : v.nombre)])),
+      grupo("Bebidas", (d.bebidas || []).flatMap(g => [g.titulo, ...(g.items || []).map(i => typeof i === "string" ? i : i.nombre)])),
+      grupo("Avisos", (d.anuncios || []).filter(a => a.visible !== false && (!a.hasta || a.hasta >= hoy_)).flatMap(a => [a.titulo, a.texto])),
+      grupo("Íconos propios", (d.catalogos?.iconos || []).map(i => i?.texto)),
+      grupo("Domicilios y eventos", [...(n.domicilios || []).flatMap(x => [x.zonas, x.costo]), n.mediosPago, ev.texto, ...(ev.datos || []).flatMap(x => [x.titulo, x.texto]), ...(d.pagina?.enlaces || []).map(e => e?.nombre)]),
+      grupo("Hoteles", (d.hoteles || []).flatMap(h => [h.descripcion, ...(h.servicios || []), h.beneficio]))
+    ].filter(g => g.textos.length);
+  }
+
+  return { textosIngles, BLOQUES, ordenPagina, urlEnlace, ahora, hoy, fechaCorta, textoFin, avisoHTML, estadoPromo, precioPromo, selloPromo, textoPromo, pagaPor, textoDias, esFestivo, festivos, hora12, aMin, estadoSede, textoHorario, categoriaDisponible, agotadoEn, DIAS, DIAS_CORTOS,
     ICONOS, ETIQUETAS, ESTILOS_AVISO, EMOJIS, iconosDe };
 })();

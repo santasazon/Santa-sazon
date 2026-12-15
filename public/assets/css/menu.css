@@ -717,3 +717,11 @@ body.has-cart .footer { padding-bottom: 170px; }
 
 /* Enlaces al aviso de privacidad */
 .footer__small a, .cart-hint a { color: inherit; text-decoration: underline; }
+
+/* Menú en inglés */
+.topbar__lado { display: flex; align-items: center; gap: 10px; }
+.idioma { min-width: 44px; height: 40px; padding: 0 10px; border: 1px solid rgba(235, 208, 143, .5); border-radius: 99px; background: none; color: var(--oro-300); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.idioma:hover { background: rgba(235, 208, 143, .14); }
+.nota-ingles { margin-top: 12px; text-align: center; font-size: .88rem; color: var(--texto); }
+.nota-mesero { margin: 2px 0 6px; font-size: .88rem; color: var(--oro-700, #7A5A14); }
+.nota-ingles[hidden], .nota-mesero[hidden] { display: none; }

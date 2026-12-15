@@ -127,6 +127,20 @@ ENLACES DE "MÁS"
   por https:// (ej. Instagram) o por / si es de esta página (ej. /abejorral/).
   Si no es válida, el panel avisa y el enlace no se muestra.
 
+DÍAS Y HORAS EN QUE SE PIDE UNA CATEGORÍA (desayunos, fin de semana…)
+  Platos → Editar (en la categoría) → "Solo se pide en ciertos días u horas".
+  Se escogen los días, si también vale en festivos y, si se quiere, la hora.
+  Fuera de ese horario los platos se ven en la página, pero no se pueden agregar.
+  El horario es de toda la categoría: vale para todos sus platos.
+
+MENÚ EN INGLÉS
+  El cliente toca "EN" arriba de la página (o "ES" para volver). Enlace directo para un
+  QR o un hotel: santasazon.com.co/?lang=en
+  El pedido siempre llega a WhatsApp en español, con la línea "Cliente usando el menú en inglés".
+  Traducciones: Restaurante → Menú en inglés. Si agregas un plato o cambias un texto,
+  el panel dice cuántos faltan; mientras tanto ese texto sale en español.
+  Los botones y textos fijos de la página están en public/assets/js/ingles.js.
+
 RESEÑAS DE GOOGLE
   1. Entra a business.google.com, abre Santa Sazón y toca "Pedir reseñas".
   2. Copia el enlace.

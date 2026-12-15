@@ -30,7 +30,7 @@ const ESQUEMA = [
 /* Estadísticas: solo se guardan conteos por día (sin datos de quién visitó) */
 const EVENTOS = new Set(["Visitó la página", "Escribió por WhatsApp", "Cotizó un evento", "Sede: cómo llegar", "Abrió Instagram",
   "Hotel: vio fotos", "Hotel: escribió por WhatsApp", "Hotel: cómo llegar", "Hotel: abrió su página", "Vio un plato", "Vio una bebida",
-  "Agregó al pedido", "Envió un pedido", "Buscó", "Tocó un aviso", "Escogió sede", "Abrió reseñas", "Instaló el menú"]);
+  "Agregó al pedido", "Envió un pedido", "Buscó", "Tocó un aviso", "Escogió sede", "Abrió reseñas", "Instaló el menú", "Abrió en inglés"]);
 const MAX_EVENTOS = 25;
 /* Tope por conexión y por hora, para que nadie infle los números a propósito.
    Es alto porque muchos celulares comparten la misma conexión (datos móviles, wifi del restaurante). */
