@@ -1,7 +1,7 @@
-# Santa Sazón · Menú web y panel
+# Santa Sazón · Menú digital y panel
 
-Menú digital de **Santa Sazón Restaurante y Eventos** (sedes Abejorral e Itagüí · Mall Suramérica)
-con pedidos por WhatsApp, promociones, avisos, hoteles aliados y un panel para que el restaurante
+Menú digital de **Santa Sazón Restaurante y Eventos** (Abejorral, Antioquia), con pedidos por
+WhatsApp, menú en inglés, promociones, avisos, hoteles aliados y un panel para que el restaurante
 edite todo sin programar.
 
 - Página: https://santasazon.com.co/
@@ -11,52 +11,69 @@ edite todo sin programar.
 
 ```
 santa-sazon/
-├─ public/                    ← LO ÚNICO QUE SE PUBLICA EN INTERNET
-│  ├─ index.html              página del menú
-│  ├─ admin/
-│  │  └─ index.html           panel del restaurante
-│  ├─ data/menu.json          todos los datos: platos, precios, sedes, avisos, hoteles…
+├─ public/                    ← lo único que se publica como página
+│  ├─ index.html              menú
+│  ├─ admin/                  panel del restaurante
+│  ├─ abejorral/              página de la sede
+│  ├─ privacidad/             aviso de privacidad (texto fijo)
+│  ├─ data/menu.json          todos los datos: platos, precios, sedes, avisos, hoteles, traducciones
+│  ├─ sw.js                   copia para abrir el menú sin conexión
 │  └─ assets/
-│     ├─ css/                 menu.css · avisos.css (compartido) · panel.css
-│     ├─ js/                  comun.js (compartido) · menu.js · panel.js
+│     ├─ css/                 menu · avisos (compartido) · panel · sede · fuentes
+│     ├─ js/                  comun (reglas compartidas) · menu · panel · sede · ingles
 │     └─ img/                 marca/ · platos/ (+ mini/) · hoteles/
-├─ api/worker.js             servidor del panel (/api): entrar, personas, guardar en GitHub
-├─ db/esquema.sql             estructura de la base de datos D1 (el servidor la crea sola)
-├─ docs/                      manual del panel, pendientes (privado, no se publica)
-├─ scripts/                   herramientas de mantenimiento
-├─ wrangler.jsonc            configuración de Cloudflare (publica solo public/)
-└─ README.md
+├─ api/worker.js              servidor (/api): entrar, personas, estadísticas, guardar en GitHub
+├─ db/esquema.sql             tablas de la base D1 (el servidor las crea solo)
+├─ pruebas/                   pruebas automáticas
+├─ scripts/revisar-menu.py    revisa menu.json y las fotos que faltan
+├─ docs/                      manual en texto y pendientes
+├─ CHANGELOG.md               historial de versiones
+└─ wrangler.jsonc             configuración de Cloudflare
 ```
 
-Siguiente: estadísticas propias en `api/` y `db/`.
+> Si el repositorio es público, **todo** lo que se suba se puede leer, también `docs/`.
+> No subir datos de clientes, cuentas, claves ni documentos firmados.
 
 ## Cómo funciona
 
-- **Sin instalación ni compilación:** HTML, CSS y JavaScript puros.
+- **Sin compilación:** HTML, CSS y JavaScript puros.
 - **El panel guarda a través del servidor** (`/api/gh`), que escribe en GitHub
   `public/data/menu.json` y las fotos en `public/assets/img/` (no deja escribir nada más).
   Cada guardado es un commit con el nombre de quien lo hizo y dispara la publicación.
-- **Cloudflare guarda:** `GITHUB_TOKEN` (clave de GitHub, Contents: Read and write) y
-  `CODIGO_INICIAL` (solo para crear a la primera persona) como secretos del Worker,
-  y la base de datos D1 `santa-sazon` (personas, sesiones, intentos fallidos).
-- **Publicación:** Cloudflare (Worker `santa-sazon`, cuenta del restaurante) está conectado
-  al repositorio: cada commit en `main` se publica solo en https://santasazon.com.co en
-  menos de un minuto. `wrangler.jsonc` indica que se publica únicamente `public/`.
-  GitHub Pages y la dirección `workers.dev` están apagados.
-- **Caché:** al cambiar un CSS o JS hay que subir el número `?v=N` donde se carga
-  (`public/index.html` y `public/admin/index.html`).
+- **Cloudflare guarda** los secretos `GITHUB_TOKEN` (Contents: Read and write) y `CODIGO_INICIAL`
+  (solo para crear a la primera persona), y la base D1 `santa-sazon` (personas, sesiones,
+  intentos fallidos y estadísticas).
+- **Publicación:** cada commit en `main` se publica solo en https://santasazon.com.co,
+  normalmente en 1 o 2 minutos. No hay ambiente de prueba en internet.
+- **Caché:** al cambiar un CSS o JS hay que subir el número `?v=N` en todas las páginas que lo
+  cargan (`index.html`, `admin/`, `abejorral/` y `privacidad/`).
 
 ## Probar en el computador
 
 ```bash
 npm install
-npx wrangler dev --port 8787
+npm run dev -- --port 8787
 ```
 
-Abrir http://localhost:8787/ (menú) y http://localhost:8787/admin/ (panel). Usa una
-base de datos local; el código inicial de prueba va en `.dev.vars` (no se sube):
-`CODIGO_INICIAL=...`. Sin `GITHUB_TOKEN` el panel lee de GitHub pero no puede publicar.
-"Probar sin conectar" funciona también con `python -m http.server 8765 --directory public`.
+Abrir http://localhost:8787/ (menú) y http://localhost:8787/admin/ (panel). Usa una base de datos
+local; el código inicial de prueba va en `.dev.vars` (no se sube): `CODIGO_INICIAL=...`.
+Sin `GITHUB_TOKEN` el panel no puede publicar. "Probar sin conectar" permite editar sin guardar.
+
+## Pruebas automáticas
+
+```bash
+npm test
+```
+
+Revisan festivos, horarios, promociones, agotados, `menu.json`, acceso al panel, sesiones,
+permisos y estadísticas. Usan una base de datos temporal y no tocan nada real.
+
+## Cambiar el código
+
+1. `git pull --rebase origin main` (el panel también publica en `main`).
+2. Hacer el cambio y correr `npm test`.
+3. Subir `?v=N` si cambió un CSS o JS, y anotar el cambio en `CHANGELOG.md`.
+4. Subir a `main` y comprobar la página y el panel.
 
 ## Seguridad
 
@@ -67,4 +84,3 @@ base de datos local; el código inicial de prueba va en `.dev.vars` (no se sube)
   20 fallos por conexión → 1 hora.
 - Sesión en cookie `HttpOnly; Secure; SameSite=Strict` (12 horas, o 30 días con "No cerrar
   sesión"). Quitar a una persona le cierra todas sus sesiones al instante.
-- Todo lo que está fuera de `public/` no se publica.

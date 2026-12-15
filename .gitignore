@@ -19,3 +19,6 @@ desktop.ini
 node_modules/
 .wrangler/
 dist/
+
+# Documentos para el cliente: llevan cuentas, acuerdos y firmas
+docs/entrega/

@@ -16,7 +16,7 @@
 ## Información que falta
 
 - [x] **Adición de huevos en los desayunos paisas:** solos $2.000, jamón $2.000, aliños $3.000, maicitos $4.000, salchicha $4.000, tocineta $4.000 y en cacerola $4.000.
-- [ ] **Horarios** de cada sede. Hoy los dos usan el mismo.
+- [x] **Horarios** de la sede y de las categorías (desayunos y fin de semana).
 - [ ] **Fotos:** faltan 18 platos. Los nombres exactos están en `manual-del-panel.txt` (marcados con "FALTA").
 - [ ] **Foto de portada** (opcional) para el fondo del inicio.
 
@@ -34,8 +34,8 @@ La sección "Dónde hospedarte" está lista y los hoteles se editan desde **Pane
 
 ## Habladores de mesa (QR + NFC) y reseñas
 
-- [ ] Comprar el **dominio propio** antes de imprimir los habladores, para que el QR y el NFC apunten a la dirección definitiva.
-- [ ] **Enlace de reseñas de Google** de cada sede (Perfil de Empresa de Google → "Pedir reseñas").
+- [x] **Dominio propio:** santasazon.com.co. El QR y el NFC deben apuntar ahí.
+- [x] **Enlace de reseñas de Google** de Abejorral, puesto en el panel.
 - [ ] Decidir si el hablador lleva un solo código (al menú) o dos (menú y reseña).
 - [ ] Diseñar el hablador con el QR, el NFC y los colores de la marca.
 - [ ] Recordar que Google no permite dar descuentos o regalos a cambio de reseñas.
