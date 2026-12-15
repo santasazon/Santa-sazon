@@ -45,7 +45,8 @@
             "abre": "08:00",
             "cierra": "16:00"
           }
-        }
+        },
+        "resenas": "https://g.page/r/CZMYbq1stFbNEAE/review"
       }
     ],
     "instagram": "restaurantesantasazon",
@@ -55,12 +56,6 @@
         "zonas": "Todo el pueblo",
         "costo": "$4.000 · gratis si es cerca",
         "sedeId": "abejorral"
-      },
-      {
-        "sede": "Itagüí · Suramérica",
-        "zonas": "Itagüí, Sabaneta y Envigado. Otras zonas según disponibilidad",
-        "costo": "Desde $5.000 según la distancia",
-        "sedeId": "itagui"
       }
     ],
     "mediosPago": "Aceptamos todos los medios de pago.",
@@ -244,7 +239,11 @@
             }
           ]
         }
-      ]
+      ],
+      "horario": {
+        "desde": "08:00",
+        "hasta": "11:00"
+      }
     },
     {
       "id": "entradas",
