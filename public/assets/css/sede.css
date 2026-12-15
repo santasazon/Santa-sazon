@@ -8,17 +8,7 @@
 @media (min-width: 860px) { .sede-grid { grid-template-columns: 1fr 1fr; } }
 .sede-card__titulo { font-family: var(--serif); font-size: 1.6rem; color: var(--vino-700); margin-bottom: 12px; }
 .info-card p a { color: inherit; }
-.section--crema { background: var(--crema-100); }
-.sede-platos { list-style: none; display: grid; gap: 14px; max-width: 860px; margin: 0 auto; }
-@media (min-width: 860px) { .sede-platos { grid-template-columns: 1fr 1fr; } }
-.sede-platos li { overflow: hidden; border-radius: var(--r-lg); background: var(--crema-50); border: 1px solid rgba(201, 162, 75, .28); }
-.sede-platos b { font-family: var(--serif); font-size: 1.3rem; color: var(--vino-700); }
-.sede-platos span { color: var(--texto); font-size: .95rem; }
-.sede-platos em { font-style: normal; font-weight: 700; color: var(--tinta); }
-.sede-mas { text-align: center; margin-top: 26px; }
 .footer__small a { color: inherit; }
-.sede-platos img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-.sede-platos li > div { display: grid; gap: 4px; padding: 16px 18px; }
 
 /* Aviso de privacidad */
 .privacidad { max-width: 740px; padding-top: 40px; padding-bottom: 56px; color: var(--texto); line-height: 1.7; }
