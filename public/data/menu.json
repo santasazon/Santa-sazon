@@ -175,7 +175,7 @@
             {
               "nombre": "Desayuno con Carne de Res",
               "precio": 16000,
-              "foto": "desayuno-res.jpg",
+              "foto": "desayuno-con-carne-de-res-myagq3pl.webp",
               "opciones": [
                 "huevos-desayuno",
                 "adiciones-desayuno"
@@ -185,7 +185,7 @@
             {
               "nombre": "Desayuno con Pechuga",
               "precio": 15000,
-              "foto": "desayuno-pechuga.jpg",
+              "foto": "desayuno-con-pechuga-myagrh61.webp",
               "opciones": [
                 "huevos-desayuno",
                 "adiciones-desayuno"
@@ -221,7 +221,7 @@
             {
               "nombre": "Huevos al Gusto",
               "precio": 14000,
-              "foto": "huevos-jamon.jpg",
+              "foto": "huevos-al-gusto-myagxct8.webp",
               "opciones": [
                 "preparacion",
                 "adiciones-desayuno"
@@ -231,7 +231,7 @@
             {
               "nombre": "Omelette con Jamón y Mozzarella",
               "precio": 16000,
-              "foto": "omelette.jpg",
+              "foto": "omelette-con-jamon-y-mozzarella-myagsr8a.webp",
               "opciones": [
                 "adiciones-desayuno"
               ],
@@ -268,7 +268,7 @@
             {
               "nombre": "Deditos de Queso para 4",
               "precio": 12000,
-              "foto": "deditos-queso.jpg",
+              "foto": "deditos-de-queso-para-4-myagw6a5.webp",
               "descripcion": "Crocantes por fuera, con queso derretido por dentro y un toque dulce de mermelada.",
               "iconos": [
                 "compartir"
@@ -277,7 +277,7 @@
             {
               "nombre": "Queso Crema con Mermelada de Mora",
               "precio": 12000,
-              "foto": "queso-mora.jpg",
+              "foto": "queso-crema-con-mermelada-de-mora-myagvqvs.webp",
               "etiqueta": "Nuevo",
               "descripcion": "Cremoso queso crema acompañado de mermelada artesanal de mora, con un toque dulce y frutal.",
               "iconos": [
@@ -287,7 +287,7 @@
             {
               "nombre": "Queso Crema con Mermelada de Uchuva",
               "precio": 12000,
-              "foto": "queso-uchuva.jpg",
+              "foto": "queso-crema-con-mermelada-de-uchuva-myagwmtv.webp",
               "etiqueta": "Nuevo",
               "descripcion": "Queso crema con mermelada de uchuva, en un equilibrio de notas dulces y cítricas.",
               "iconos": [
@@ -312,12 +312,15 @@
               "precio": 47000,
               "foto": "volcan-solomito.webp",
               "etiqueta": "Plato estrella",
-              "descripcion": "230 g de solomito bañados en licor de café, con tocineta y champiñones, sobre una cama de puré de papa gratinado. Nuestro plato estrella."
+              "descripcion": "230 g de solomito bañados en licor de café, con tocineta y champiñones, sobre una cama de puré de papa gratinado. Nuestro plato estrella.",
+              "fotos": [
+                "volcan-de-solomito-230-g-myah0ej6.webp"
+              ]
             },
             {
               "nombre": "Churrasco",
               "precio": 40000,
-              "foto": "churrasco.jpg",
+              "foto": "churrasco-myah2sib.webp",
               "opciones": [
                 "papa"
               ],
@@ -326,7 +329,7 @@
             {
               "nombre": "Punta de Anca",
               "precio": 40000,
-              "foto": "punta-anca.webp",
+              "foto": "punta-de-anca-myah152q.webp",
               "opciones": [
                 "papa"
               ],
@@ -335,7 +338,7 @@
             {
               "nombre": "Costilla en Salsa BBQ de Bocadillo",
               "precio": 38000,
-              "foto": "costillas-bbq.webp",
+              "foto": "costilla-en-salsa-bbq-de-bocadillo-myah3cuu.webp",
               "opciones": [
                 "papa"
               ],
@@ -344,7 +347,7 @@
             {
               "nombre": "Pechuga a la Plancha",
               "precio": 35000,
-              "foto": "pechuga-plancha.webp",
+              "foto": "pechuga-a-la-plancha-myah3w3u.webp",
               "opciones": [
                 "papa"
               ],
@@ -362,7 +365,7 @@
             {
               "nombre": "Cañón a la Plancha",
               "precio": 35000,
-              "foto": "canon-cerdo.jpg",
+              "foto": "canon-a-la-plancha-myah6nt2.webp",
               "opciones": [
                 "papa"
               ],
@@ -371,7 +374,7 @@
             {
               "nombre": "Lengua en Salsa Criolla (250 g)",
               "precio": 34000,
-              "foto": "lengua-criolla.webp",
+              "foto": "lengua-en-salsa-criolla-250-g-myah7ptz.webp",
               "descripcion": "Lengua de res suavecita en salsa criolla casera, acompañada de ensalada, arepa y papa al vapor. Una receta tradicional que enamora."
             }
           ]
@@ -443,7 +446,7 @@
             {
               "nombre": "Trucha en Salsa Marinera y Camarones",
               "precio": 43000,
-              "foto": "trucha-camarones.webp",
+              "foto": "trucha-en-salsa-marinera-y-camarones-myah8mo4.webp",
               "opciones": [
                 "acompanamiento"
               ],
@@ -479,7 +482,7 @@
             {
               "nombre": "Sándwich de Pechuga Apanada",
               "precio": 23000,
-              "foto": "sandwich.webp",
+              "foto": "sandwich-de-pechuga-apanada-myah99ji.webp",
               "descripcion": "Pan artesanal con pechuga apanada, jamón, mozzarella derretida y salsa de la casa, con papas."
             },
             {
@@ -491,13 +494,13 @@
             {
               "nombre": "Chuzo de Pollo",
               "precio": 23000,
-              "foto": "chuzo-pollo.jpg",
+              "foto": "chuzo-de-pollo-myah9v4g.webp",
               "descripcion": "Chuzo de pollo dorado a la parrilla, con arepa y papas."
             },
             {
               "nombre": "Mini Arepitas Rellenas",
               "precio": 16000,
-              "foto": "mini-arepitas.jpg",
+              "foto": "mini-arepitas-rellenas-myahb4fz.webp",
               "etiqueta": "Nuevo",
               "descripcion": "Arepitas pequeñas, doraditas y bien rellenas. Para picar sin culpa.",
               "iconos": [
@@ -507,7 +510,7 @@
             {
               "nombre": "Montaditos de Chicharrón o Chorizo",
               "precio": 14000,
-              "foto": "montaditos-tardear.jpg",
+              "foto": "montaditos-de-chicharron-o-chorizo-myahcba6.webp",
               "etiqueta": "Nuevo",
               "opciones": [
                 "proteina"
@@ -538,14 +541,14 @@
             {
               "nombre": "Pasta Mati",
               "precio": 18000,
-              "foto": "pasta-mati.jpg",
+              "foto": "pasta-mati-myahe51y.webp",
               "etiqueta": "Nuevo",
               "descripcion": "Porción de spaghetti con tocineta, parmesano y salsa blanca."
             },
             {
               "nombre": "Pasta Santico",
               "precio": 20000,
-              "foto": "pasta-santico.jpg",
+              "foto": "pasta-santico-myahdkyg.webp",
               "etiqueta": "Nuevo",
               "descripcion": "Pasta con deditos de pollo apanados y salsa blanca."
             }
